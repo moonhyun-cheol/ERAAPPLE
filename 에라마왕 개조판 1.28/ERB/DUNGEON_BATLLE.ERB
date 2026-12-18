@@ -952,9 +952,8 @@ RETURN 0
 
 ;生存モンスター数を求める
 MEMBER = 0
-FOR MONID, 0, 300
-	MONID += 99
-	SIF E:MONID > 0
+FOR MONID, 0, 300, 100
+	SIF E:(MONID + 99) > 0
 		MEMBER += 1
 NEXT
 
@@ -967,9 +966,8 @@ ENDIF
 
 ;ターン数から攻撃モンスターを求める
 LOCAL = ARG:1 % MEMBER
-FOR MONID, 0, 300
-	MONID += 99
-	IF E:MONID > 0
+FOR MONID, 0, 300, 100
+	IF E:(MONID + 99) > 0
 		;モンスターが存在しつつ, 攻撃順が回ってきたらブレイク
 		SIF LOCAL <= 0
 			BREAK
@@ -977,9 +975,7 @@ FOR MONID, 0, 300
 	ENDIF
 NEXT
 
-;IDを先頭に
-MONID -= 100
-
+; MONID는 부대 시작 위치(0, 100, 200)
 B = MONID
 CALL MAGIC,2
 SIF RESULT == 999

@@ -235,3 +235,48 @@ test('S1 replay: session core matches a direct vm loop on the real game (output 
       await rm(dirB, { recursive: true, force: true });
     }
   });
+
+// Opt-in endurance replay: unmodified scripts, memory-only saves.
+if (['1','full'].includes(process.env.ERA_ENDURANCE)) for (const openDay of [Infinity, 10]) {
+  const target = openDay === Infinity || process.env.ERA_ENDURANCE === 'full' ? 200 : 30;
+  test(`day ${target}: open on ${openDay}`, async () => {
+    const { files } = await loadGameSource(gameDir);
+    const vm = compile(files), saves = new Map(), setup = makeDecider();
+    vm.random.state = SEED;
+    const gen = vm.start({getTime, getFont, getSavedata:k=>saves.get(k), setSavedata:(k,v)=>saves.set(k,v)});
+    const read = (name,...args) => Number(vm.getValue(name).get(vm,args));
+    let text = '', input = null, last = -1, stalled = 0, opened = false, first = null;
+    try {
+      for (let n=0; n<2000000; n++) {
+        const {done,value:v} = await gen.next(input);
+        input = null;
+        assert.ok(!done, `ended on day ${last}`);
+        if (v.type === 'content') text += v.children.map(c=>c.text ?? '').join('')+'\n';
+        if (!['input','wait','tinput'].includes(v.type)) continue;
+        const fn = vm.contextStack.at(-1)?.fn?.name;
+        if (++stalled > 5000) assert.fail(`day ${last} ${fn}: ${text.slice(-180)}`);
+        if (v.type === 'wait') input = '';
+        else if (/\[199\] 휴식/.test(text) && /\[505\]/.test(text)) {
+          const day = read('DAY');
+          if (day !== last) {
+            assert.ok(last < 0 || day === last+1, `${last} -> ${day}`);
+            last = day; stalled = 0;
+            if (read('FLAG',798)) first ??= day;
+            if ([1,10,30,100,200].includes(day) || day === first) console.log(JSON.stringify({openDay:String(openDay),day,first,money:read('MONEY'),kobolds:read('ITEM',100),traps:read('ITEM',60),chars:read('CHARANUM')}));
+            assert.equal(Boolean(read('FLAG',8) & 64), !opened);
+            if (day === target) {
+              assert.ok(saves.has('save99.sav'));
+              assert.equal(first !== null, opened);
+              return;
+            }
+          }
+          if (!opened && day >= openDay) { input = '505'; opened = true; }
+          else input = '199';
+        } else if (last < 0) input = setup.decide(v.type,text,fn);
+        else input = text.match(/\[\s*(\d+)\s*\]/)?.[1] ?? '0';
+        text = '';
+      }
+      assert.fail(`event limit on day ${last}`);
+    } finally { await gen.return(); }
+  });
+}
