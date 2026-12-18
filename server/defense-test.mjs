@@ -45,13 +45,29 @@ ${[79,80,80,80].map((cash,i)=>`MONEY = ${cash}
 RESULT = 509
 CALL USERSHOP
 PRINTFORML ORDER${i}:{MONEY},{ITEM:60},{ITEM:61},{ITEM:64},{P},{ITEMSALES:64},{ITEMSALES:60};`).join('\n')}
+ADDCHARA 17
+ADDCHARA 24
+CFLAG:1:1 = 3
+CFLAG:1:501 = 2
+CFLAG:2:1 = 12
+DAY = 12
+CALL BASE_DEFENSE, 1
+ITEM:100 += 7
+ITEM:61 -= 5
+DAY = 13
+CALL BASE_DEFENSE, 1
+ITEM:100 += 3
+CALL BASE_DEFENSE, 1
+RESULT = 510
+CALL USERSHOP
+PRINTFORML REPORT:{FLAG:785},{FLAG:788},{FLAG:789},{ITEM:61},{MONEY};
 PRINTL FINISHED
 INPUT`));
 for (const engine of ['engine-legacy','engine']) test(engine+' summon and trap accounting',async()=>{
   const {compile}=await import(`../tools/web-engine-probe/dist/${engine}.mjs`);
   const vm=compile(files), game=vm.start({getTime:()=>1700000000000,getFont:()=>false,getSavedata:()=>undefined,setSavedata:()=>{}});
   let text='', input=null;
-  const answers=['5','5','0','5','1','5'];
+  const answers=['5','5','0','5','1','5','509','0'];
   for(let i=0;i<500;i++){
     const {value:e,done}=await game.next(input);
     input=null;
@@ -64,6 +80,9 @@ for (const engine of ['engine-legacy','engine']) test(engine+' summon and trap a
   }
   await game.return();
   assert.ok(text.includes('FINISHED'),text);
+  for(const line of ['침입 0명 · 요격 1명','이후 순변동 3체','8층 · 화살형함정 재고 소진','REPORT:13,7,-5,0,80'])
+    assert.ok(text.includes(line),text.slice(-700));
+  assert.equal(text.split('일반 던전 · 함정 창고').length-1,5);
   assert.ok(text.includes('총 80포인트 · 구매 후 잔액 0'),text);
   ['79,2,4','80,2,4','0,5,5','80,5,5'].forEach((s,i)=>
     assert.ok(text.includes(`ORDER${i}:${s},0,123,1,0`),text));

@@ -284,6 +284,7 @@ async function replayDays(openDay, target, fast = false) {
             if (read('FLAG',798)) first ??= day;
             if ([1,10,30,100,200].includes(day) || day === first) console.log(JSON.stringify({openDay:String(openDay),day,first,money:read('MONEY'),kobolds:read('ITEM',100),traps:read('ITEM',60),chars:read('CHARANUM')}));
             assert.equal(Boolean(read('FLAG',8) & 64), !opened);
+            if (day > 1) assert.equal(read('FLAG',785),day,'morning defense snapshot');
             if (day === target) {
               assert.ok(saves.has('save99.sav'));
               assert.equal(first !== null, opened);

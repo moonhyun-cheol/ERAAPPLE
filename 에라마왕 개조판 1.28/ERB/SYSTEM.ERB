@@ -634,6 +634,8 @@ SIF FLAG:502 == 1
 ;翌朝に起こる出来事
 SIF TIME == 0
 	CALL EVENT_NEWDAY
+SIF TIME == 0 && FLAG:502 == 0
+	CALL BASE_DEFENSE, 1
 
 ;前回の調教対象と前回の조수を戻す
 TARGET = FLAG:1
