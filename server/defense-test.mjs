@@ -132,3 +132,89 @@ RETURN 0
   assert.ok(text.includes('4F요격중') && text.includes('총 0명'));
   assert.deepEqual([...text.matchAll(/PICK:(\d+)/g)].map(m=>Number(m[1])),[97,100,100,101,102,100,105]);
 });
+
+for (const engine of ['engine-legacy','engine']) test(engine+' favorites survive rename, deletion and reload',async()=>{
+  const {compile}=await import(`../tools/web-engine-probe/dist/${engine}.mjs`);
+  const source=new Map(files), store=new Map();
+  source.set('ERB/TITLE.ERB',`@SYSTEM_TITLE
+ADDCHARA 0
+ADDCHARA 17
+ADDCHARA 24
+ADDCHARA 17
+SAVESTR:2 = 릴리
+CALL BASE_ROSTER
+CALLNAME:2 = 별빛
+DELCHARA 1
+PRINTL AFTER_DELETE
+CALL BASE_ROSTER
+SAVEDATA 99, "favorite"
+CALL SET_FAVORITES, 1
+PRINTFORML CLEARED:{CFLAG:1:700}
+LOADGAME`);
+  const vm=compile(source);
+  const game=vm.start({getTime:()=>1700000000000,getFont:()=>false,getSavedata:k=>store.get(k),setSavedata:(k,v)=>store.set(k,v)});
+  const get=(name,...idx)=>vm.getValue(name).get(vm,idx);
+  const answers=['2','6','2','0','16','1','999','0','99'];
+  let text='',input=null;
+  for(let i=0;i<3000;i++){
+    const {value:e,done}=await game.next(input);
+    if(done || get('LASTLOAD_NO')===99n) break;
+    input=null;
+    if(e.type==='content') text+=e.children.map(c=>c.text).join('');
+    if(e.type==='wait') input='';
+    if(e.type==='input') input=answers.shift() ?? '999';
+  }
+  await game.return();
+  assert.match(text.split('AFTER_DELETE')[1]??'',/별빛 · #1 Lv\.\d+ ·[^]*즐겨찾기 ★[^]*총 1명/);
+  assert.ok(text.includes('CLEARED:0'),text.slice(-250));
+  assert.equal(get('LASTLOAD_NO'),99n);
+  assert.equal(get('CFLAG',1,700),2n);
+  assert.equal(get('CALLNAME',1),'별빛');
+  assert.equal(get('CFLAG',2,700),0n);
+});
+
+for (const engine of ['engine-legacy','engine']) test(engine+' progress: family, level threshold and story hints',async()=>{
+  const {compile}=await import(`../tools/web-engine-probe/dist/${engine}.mjs`);
+  const source=new Map(files);
+  source.set('ERB/TITLE.ERB',`@SYSTEM_TITLE
+ADDCHARA 0
+ADDCHARA 17
+ADDCHARA 24
+CALLNAME:1 = 별빛
+CFLAG:2:9 = 29
+TALENT:2:291 = 1
+EXP:2:80 = 299
+FLAG:223 = 1
+FLAG:794 = 4
+DAY = 52
+FLAG:793 = 52
+CALL CHARA_INFO_INDIVIDUAL, 2
+CFLAG:1:1 = 0
+CFLAG:2:1 = 0
+CALL CHARA_PROGRESS, 2
+DAY += 1
+CALL CHARA_PROGRESS, 2
+FLAG:795 = 1
+EXP:2:80 += 1
+CALL CHARA_PROGRESS, 2
+CALL LVUP, 2
+PRINTFORML CHECK:{CFLAG:2:9}/{EXP:2:80}/{TALENT:2:291}/{FLAG:794}/{FLAG:793}
+FLAG:794 = 3
+CALL CHARA_PROGRESS, 1
+PRINTL PROGRESS_END
+INPUT`);
+  const game=compile(source).start({getTime:()=>1700000000000,getFont:()=>false,getSavedata:()=>undefined,setSavedata:()=>{}});
+  const answers=['12','999'];
+  let text='',input=null;
+  for(let i=0;i<2000;i++){
+    const {value:e,done}=await game.next(input);
+    if(done || text.includes('PROGRESS_END')) break;
+    input=null;
+    if(e.type==='content') text+=e.children.map(c=>c.text).join('');
+    if(e.type==='wait') input='';
+    if(e.type==='input') input=answers.shift()??'999';
+  }
+  await game.return();
+  for(const hint of ['다음 레벨까지 1 필요','가족 · 별빛','다음 날 다시','첫 교전 결과가 필요','경험치 충족','거점 508번','CHECK:30/0/0/4/52','자매 이야기 · 완료','PROGRESS_END'])
+    assert.ok(text.includes(hint),hint+': '+text.slice(-450));
+});

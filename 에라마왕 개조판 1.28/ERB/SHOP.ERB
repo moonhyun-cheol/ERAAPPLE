@@ -365,6 +365,23 @@ RETURN 0
 ; FLAG:797 0 미열람 / 1,2 당직 선택 / 3,4 개방 후 확인. 수치 효과 없음.
 ;794: 1/2 선택, 3 구버전 완료, 4/5 첫 손님, 6/7 교전 후일담. 793: 마지막 이야기 날짜
 @SISTERS_AT_BASE, ARG
+; 2: 개인 메뉴에서 조회만. 선택이나 진행 기록은 변경하지 않는다.
+IF ARG == 2
+	IF FLAG:794 == 3 || FLAG:794 >= 6
+		PRINTL 자매 이야기 · 완료
+	ELSEIF FLAG:223 != 1 || GETCHARA(17) < 0 || GETCHARA(24) < 0
+		PRINTL 자매 이야기 · 두 사람이 합류한 뒤 확인하세요.
+	ELSEIF FLAG:502 != 0 || CFLAG:(GETCHARA(17)):1 != 0 || CFLAG:(GETCHARA(24)):1 != 0
+		PRINTL 자매 이야기 · 두 사람 모두 거점에서 대기할 때 확인하세요.
+	ELSEIF FLAG:794 > 0 && DAY <= FLAG:793
+		PRINTL 자매 이야기 · 다음 날 다시 확인하세요.
+	ELSEIF FLAG:794 >= 4 && FLAG:795 != 1 && FLAG:795 != 2
+		PRINTL 자매 이야기 · 일반 던전 첫 교전 결과가 필요합니다.
+	ELSE
+		PRINTL 자매 이야기 · 거점 508번에서 진행 가능
+	ENDIF
+	RETURN 0
+ENDIF
 SIF FLAG:223 != 1 || FLAG:794 == 3 || FLAG:794 >= 6 || FLAG:502 != 0
 	RETURN 0
 SIF GETCHARA(17) < 0 || GETCHARA(24) < 0
