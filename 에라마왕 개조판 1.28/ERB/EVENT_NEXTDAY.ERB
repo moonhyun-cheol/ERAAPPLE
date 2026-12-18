@@ -6,6 +6,9 @@
 @EVENT_NEXTDAY
 #DIM NEXTDAY_COUNT
 
+;쿠델리아(회귀 라이벌) — 전날 요격/조교 결과를 반영하고 다음 회귀를 준비한다.
+CALL CUDELIA_CHECK
+
 ;キャラの素質変更に関わるチェック
 FOR NEXTDAY_COUNT, 1, CHARANUM
 	SIF NEXTDAY_COUNT == 0

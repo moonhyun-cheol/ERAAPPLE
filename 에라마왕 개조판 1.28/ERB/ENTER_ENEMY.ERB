@@ -14,6 +14,10 @@ LOCAL = 10
 SIF ARG:0 == 0 || TALENT:(ARG:0):마을처녀Ａ
 	CALL K_11_LILY
 
+;쿠델리아(회귀 라이벌) 출현 — 일반 침입 때만 판정한다.
+SIF ARG:0 == 0
+	CALL K_CUDELIA
+
 
 ;キャラが多すぎる場合中断
 IF DAY <= 200 && CHARANUM >= 100

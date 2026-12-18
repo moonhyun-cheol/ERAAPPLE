@@ -473,6 +473,18 @@ PRINTW 빛은 탁자의 모서리를 지나 원을 그렸다. 당신에게는 �
 PRINTW 거점에 관한 소문은 처음부터 승자의 손에 네 장을 모으기 위한 미끼였던 것이다.
 PRINTW 그러나 네 거점은 이미 당신의 군대에 넘어갔다. 봉인진의 네 끝에서 흘러와야 할 힘도, 명령도 끊겨 있었다.
 PRINTW 당신은 닫히려는 원 위에 손을 얹었다. 주인을 잃은 의식이 떨렸다.
+
+;=========================================================
+;광왕 최종전 — 네 거점을 모두 함락하고 봉인진이 드러난 뒤, 그 주인인 광왕 본인이 나타난다.
+;쿠델리아 복속(FLAG:802==1) 여부에 따라 결착이 갈린다.
+;KOWAO_BATTLE는 RESULT로 결과를 돌려준다. 패배/용사 부재 시 종결을 미루고 돌아간다.
+;=========================================================
+CALL KOWAO_BATTLE
+IF RESULT == 0
+	;광왕에게 패배했거나 출격할 용사가 없다 — 봉인진 처리는 뒤로 미룬다.
+	PRINTW 왕관의 주인이 아직 쓰러지지 않은 채다. 당신은 손을 거두고 전열을 가다듬기로 했다.
+	RETURN 0
+ENDIF
 IF FLAG:797 == 3 || FLAG:797 == 4
 	PRINTL 똑, 똑. 음마가 탁자 밑에서 손등으로 나무를 두드렸다. 「혹시 또 갇히시면요. 이번엔 얼마나 기다려요?」
 	PRINTL 당신은 두 번 두드려 답했다. 「기다리지 마라. 안에서든 밖에서든, 벽을 부숴.」
@@ -507,5 +519,97 @@ ENDIF
 
 DRAWLINE
 PRINTW 당신은 네 거점의 공략 기록에 마지막 명령을 남겼다. 이 싸움은 마왕의 승리로 끝났다.
+IF FLAG:802 == 1
+	PRINTW 광왕의 오른팔이었던 쿠델리아가 당신의 곁에 서 있었다. 왕을 지탱하던 칼이 왕을 벤 셈이다.
+	PRINTL 「폐하는 끝까지 나를 오른팔이라 불렀어. 하지만 나는 돌아올 때마다 네 쪽으로 기울고 있었던 거야.」
+	PRINTW 「······이제 꿈을 꾸지 않아도 돼. 깨어 있는 지금이, 내가 고른 자리니까.」
+ENDIF
 RETURN 0
+
+
+;=========================================================
+@KOWAO_BATTLE
+#DIM KOWAO
+#DIM KO_FIGHTER
+;--------------------------------------
+;광왕(光王, CHARA105) 최종전.
+;네 거점을 모두 함락(FLAG:92==15)하고 ARCANA_FORT_COMPLETE에서만 호출된다.
+;쿠델리아 복속(FLAG:802==1) 시: 전투를 건너뛰고 지름길로 결착(RESULT 2).
+;미복속 시: 출격 가능한 전 용사 하나를 골라 ARCANA_BATTLE 틀로 광왕과 싸운다.
+;반환: RESULT 2 = 광왕 격파(종결 진행), RESULT 0 = 패배(종결 보류).
+;--------------------------------------
+
+DRAWLINE
+IF FLAG:802 == 1
+	;쿠델리아 복속 지름길 — 오른팔이 왕의 길목을 연다.
+	PRINTW 네 장의 카드가 봉인진을 그리기 직전, 쿠델리아가 당신 앞으로 나섰다.
+	PRINTL 「폐하의 거처로 가는 길은 내가 알아. 몇 번이고 돌아오면서, 그 길만은 몸에 새겼으니까.」
+	PRINTW 당신의 군세는 쿠델리아가 연 뒷길을 따라 광왕의 옥좌에 곧장 들이닥쳤다.
+	PRINTL 광왕은 제 오른팔이 적을 이끌고 온 것을 보고도 놀라지 않았다. 다만 오래도록 그녀를 바라보았다.
+	PRINTL 「······그런가. 몇 번이고 돌려보낸 것이 내 패착이었군. 돌아올 때마다, 너는 저쪽을 보고 있었어.」
+	PRINTW 광왕은 왕관을 스스로 벗어 탁자에 내려놓았다. 「베어라, 마왕. 내 칼이 네 것이 된 이상, 이 싸움은 이미 끝났다.」
+	RETURN 2
+ENDIF
+
+;미복속 — 정규 최종전. 출격할 전 용사를 찾는다.
+KO_FIGHTER = -1
+REPEAT CHARANUM
+	SIF (CFLAG:COUNT:1 == 0 || CFLAG:COUNT:1 == 7) && (TALENT:COUNT:85 == 1 || TALENT:COUNT:76 == 1) && CFLAG:COUNT:0 == 2 && COUNT != 0
+		KO_FIGHTER = COUNT
+REND
+
+IF KO_FIGHTER < 0
+	PRINTW 봉인진 너머에서 광왕이 모습을 드러냈다. 그러나 그와 맞설 용사가 당신에게는 없었다.
+	PRINTW 조교하여 함락시킨 전 용사를 자객으로 보내야 한다. 당신은 때를 미루기로 했다.
+	RETURN 0
+ENDIF
+
+PRINTW 네 장의 카드가 그리던 봉인진 한가운데에서, 빛을 가르며 한 사내가 걸어 나왔다. 광왕이었다.
+PRINTL 「네 거점을 모두 무너뜨리고도 여기까지 왔군, 마왕. 하지만 봉인의 마지막 열쇠는 나 자신이다.」
+PRINTFORMW 「네 칼잡이 %SAVESTR:KO_FIGHTER%, 한때 인간이었던 자여. 나를 넘어야 네 주인이 자유로워진다.」
+
+;광왕 소환. 아르카나 전투 틀을 그대로 쓴다(A=아군 전 용사, B=광왕).
+ADDCHARA 105
+KOWAO = CHARANUM - 1
+SAVESTR:KOWAO = %NAME:KOWAO%
+CSTR:KOWAO:1 = %NAME:KOWAO%
+TARGET = KOWAO
+CALL WEARING_CLOTH_ABLE
+
+;광왕은 용사 레벨 보정(FLAG:60)만큼 추가로 성장한다.
+IF FLAG:60 > 0
+	REPEAT FLAG:60
+		CALL ST_UP, KOWAO
+	REND
+ENDIF
+BASE:KOWAO:0 = MAXBASE:KOWAO:0
+BASE:KOWAO:1 = MAXBASE:KOWAO:1
+
+A = KO_FIGHTER
+B = KOWAO
+CALL ARCANA_BATTLE
+
+IF RESULT == 2
+	DRAWLINE
+	PRINTFORMW %SAVESTR:KO_FIGHTER%의 칼이 광왕의 왕관을 쪼갰다!
+	PRINTL 광왕은 무릎을 꿇으면서도 당신을 똑바로 올려다보았다. 「······내 아이들이 왜 네게 기울었는지, 이제야 알겠다.」
+	PRINTW 「마지막까지 왕이었던 사내였다.」 당신은 그의 왕관을 거두었다. 봉인진의 빛이 주인을 잃고 흔들렸다.
+	;광왕 캐릭터는 역할을 다했으므로 전장에서 내린다.
+	CALL PARTY_CHAR_DEL, KOWAO
+	DELCHARA KOWAO
+	CALL NAME_RESET
+	A = 0
+	B = 0
+	RETURN 2
+ELSE
+	DRAWLINE
+	PRINTFORMW %SAVESTR:KO_FIGHTER%는 광왕에게 패배했다………
+	PRINTW 광왕은 쓰러진 당신의 용사를 내려다보며 왕관을 고쳐 썼다. 「돌아가서 더 많은 칼을 벼려 오너라, 마왕.」
+	CALL PARTY_CHAR_DEL, KOWAO
+	DELCHARA KOWAO
+	CALL NAME_RESET
+	A = 0
+	B = 0
+	RETURN 0
+ENDIF
 
