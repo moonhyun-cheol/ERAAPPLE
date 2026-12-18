@@ -62,9 +62,24 @@ FLAG:92 = 7
 CALL ARCANA_FORT
 PRINTFORML MAP:{FLAG:92}
 FLAG:92 = 15
+;아르카나 요새 종결부는 이제 광왕 미등장 복선만 출력하고 안전히 반환한다(광왕 결판은 최종장으로 이동).
+CALL ARCANA_FORT_COMPLETE
+PRINTFORML ARCANADONE:{FLAG:97}
+;최종장: 4세력(인간 FLAG:82 / 엘프 87 / 드래곤 89 / 천계 91) 정복 완료 후에만 열린다.
+;완료 전에는 진입하지 않는다.
+FLAG:806 = 0
+FLAG:82 = 1
+FLAG:87 = 0
+CALL FINAL_KOWAO
+PRINTFORML EARLYFINAL:{FLAG:806}
+;복속 지름길 경로로 광왕 결판을 끝까지 통과시킨다.
+FLAG:87 = 1
+FLAG:89 = 1
+FLAG:91 = 1
 FLAG:802 = 1
-CALL ARCANA_FORT
-CALL ARCANA_FORT
+RESULT = 0
+CALL FINAL_KOWAO
+PRINTFORML FINALDONE:{FLAG:806},{FLAG:97}
 FLAG:802 = 0
 ADDCHARA 17
 X = GETCHARA(17)
@@ -162,6 +177,8 @@ for (const engine of ['engine-legacy','engine']) test(engine+' first entry and f
  }
  await game.return();
  for(const phrase of ['BLOCKED:0,1','ENTERED:7','양손으로 창','종줄을 같이','경종을 울리는 발판','인간계를 장악했다','MAP:1','MAP:7','귀퉁이의 먹점','세 개의 문양','벽을 부숴','FINISHED:2'])assert.ok(text.includes(phrase),phrase+': '+text.slice(-300));
+ // 최종장 재배치: 아르카나 요새 종결부는 복선만(FLAG:97 미변경=0), 4세력 완료 전 최종장 미진입(806=0), 완료 후 결판(806=2).
+ for(const phrase of ['ARCANADONE:0','EARLYFINAL:0','FINALDONE:2'])assert.ok(text.includes(phrase),phrase+': '+text.slice(-400));
  assert.equal(text.split('초소 기록 |').length-1,3);
  for(const marker of ['EMPTY:1','SOLO:99','SLOT0:100','SLOT1:-1','SLOT2:-1','SLOT3:100','BEFORE:0','KEPT:2','LOSS:1','발소리가 몇 개인지','깃발 하나네요','잉크 한 방울','서명만으론']) assert.ok(text.includes(marker),marker);
  assert.equal(text.split('당직일지 | 첫 교전').length-1,2);

@@ -9,6 +9,12 @@
 ;쿠델리아(회귀 라이벌) — 전날 요격/조교 결과를 반영하고 다음 회귀를 준비한다.
 CALL CUDELIA_CHECK
 
+;최종장 — 4세력(인간·엘프·드래곤·천계)을 모두 정복했다면 광왕 결판이 열린다.
+;봉쇄 중이거나 이미 결판이 난 뒤에는 열리지 않는다. 미진입 상태에서만 1회 판정.
+IF FLAG:806 < 2 && FLAG:82 == 1 && FLAG:87 == 1 && FLAG:89 == 1 && FLAG:91 == 1
+	CALL FINAL_KOWAO
+ENDIF
+
 ;キャラの素質変更に関わるチェック
 FOR NEXTDAY_COUNT, 1, CHARANUM
 	SIF NEXTDAY_COUNT == 0
