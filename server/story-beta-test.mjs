@@ -72,16 +72,43 @@ FLAG:8 = 64
 CALL ENTER_ENEMY, 0
 PRINTFORML CLOSED:{GETCHARA(24)},{FLAG:223}
 FLAG:8 = 0
+WHILE CHARANUM < 100
+ ADDCHARA 1
+WEND
+CALL K_11_LILY
+PRINTFORML FULL:{GETCHARA(24)},{FLAG:223}
+DELCHARA 99
 CALL K_11_LILY
 CALL K_11_LILY
 Y = GETCHARA(24)
 PRINTFORML SISTER:{FLAG:223},{CFLAG:Y:501},{CFLAG:Y:1}
+FLAG:502 = 0
+BOUGHT = -1
+CALL SISTERS_AT_BASE, 0
+CFLAG:Y:1 = 0
+CALL SISTERS_AT_BASE, 0
+RESULT = 508
+CALL USERSHOP
+PRINTFORML CANCEL:{FLAG:794}
+RESULT = 508
+CALL USERSHOP
+CALL SISTERS_AT_BASE, 1
+PRINTFORML TODAY:{FLAG:794},{FLAG:793}
+DAY = 51
+CALL SISTERS_AT_BASE, 0
+CALL SISTERS_AT_BASE, 1
+CALL SISTERS_AT_BASE, 1
+FLAG:794 = 0
+CALL SISTERS_AT_BASE, 1
+DAY = 52
+CALL SISTERS_AT_BASE, 1
+PRINTFORML ENDROOM:{FLAG:794}
 PRINTFORML FINISHED:{FLAG:97}
 INPUT`));
 for (const engine of ['engine-legacy','engine']) test(engine+' first entry and fortress letters',async()=>{
  const {compile}=await import('../tools/web-engine-probe/dist/'+engine+'.mjs');
  const vm=compile(files), game=vm.start({getTime:()=>1700000000000,getFont:()=>false,getSavedata:()=>undefined,setSavedata:()=>{}});
- const choices=['0','5','4','5','4','1'];
+ const choices=['0','5','4','5','4','1','0','1','2'];
  let text='', input=null;
  for(let i=0;i<900;i++){
   const {value:e,done}=await game.next(input);
@@ -102,4 +129,5 @@ for (const engine of ['engine-legacy','engine']) test(engine+' first entry and f
  for(const phrase of ['EARLY:-1','EXCLUDED:-1','두 쪽짜리 집 | 부활 50일차','SISTER:1,1,2'])assert.ok(text.includes(phrase),phrase+text.slice(-350));
  assert.equal(text.split('두 쪽짜리 집').length-1,1);
  assert.ok(text.includes('CLOSED:-1,0'));
+ for(const marker of ['FULL:-1,0','CANCEL:0','TODAY:1,50','ENDROOM:3','[508] 마오와 릴리 · 지도에 없는 방','[508] 마오와 릴리 · 첫 손님','면접 보러 왔네','넌 내가 찾았잖아'])assert.equal(text.split(marker).length-1,1,marker+text.slice(-250));
 });

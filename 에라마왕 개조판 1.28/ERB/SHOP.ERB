@@ -165,11 +165,58 @@ ELSEIF RESULT == 506 && FLAG:502 == 0
 	CALL GATE_JOURNAL
 ELSEIF RESULT == 507 && FLAG:502 == 0
 	INVERTBIT FLAG:796,0
+ELSEIF RESULT == 508 && FLAG:502 == 0
+	CALL SISTERS_AT_BASE, 1
 ENDIF
 
 RETURN 0
 
 ; FLAG:797 0 미열람 / 1,2 당직 선택 / 3,4 개방 후 확인. 수치 효과 없음.
+;열람과 메뉴 표시가 같은 조건을 사용한다. 794: 선택, 793: 선택한 날
+@SISTERS_AT_BASE, ARG
+SIF FLAG:223 != 1 || FLAG:794 == 3 || FLAG:502 != 0
+	RETURN 0
+SIF GETCHARA(17) < 0 || GETCHARA(24) < 0
+	RETURN 0
+SIF CFLAG:(GETCHARA(17)):1 != 0 || CFLAG:(GETCHARA(24)):1 != 0
+	RETURN 0
+IF FLAG:794 == 0
+	IF ARG == 0
+		PRINTL [508] 마오와 릴리 · 지도에 없는 방
+		RETURN 0
+	ENDIF
+	PRINTL 「여긴 벽이야, 마오. 언니가 어제 직접 짚어 봤어.」
+	PRINTL 「어제는 그랬지. 코볼트들이 밤새 뚫었거든.」
+	PRINTL 마오가 던전 지도에 붉은 분필로 문을 그렸다. 릴리가 문 너머에 조그만 네모를 그려 넣었다.
+	PRINTL 「거기엔 뭘 두게?」 「일단 의자 두 개. 하나만 두면 넌 또 내 무릎에 앉을 테니까.」
+	PRINTL 두 사람이 동시에 이쪽을 보았다. 빈방 하나를 놓고 벌써 도면이 두 장이다.
+	PRINTL [1] 마오의 지름길 안내소   [2] 릴리의 분실물 보관소   [0] 나중에
+	INPUT
+	SIF RESULT != 1 && RESULT != 2
+		RETURN 0
+	FLAG:794 = RESULT
+	FLAG:793 = DAY
+	PRINTW 두 사람은 도면을 말아 들고 달려갔다. 내일이면 간판이 걸리겠다.
+ELSEIF DAY > FLAG:793 && (FLAG:794 == 1 || FLAG:794 == 2)
+	IF ARG == 0
+		PRINTL [508] 마오와 릴리 · 첫 손님
+		RETURN 0
+	ENDIF
+	IF FLAG:794 == 1
+		PRINTL 안내소 앞에서 코볼트 한 마리가 세 번째로 길을 묻고 있었다.
+		PRINTL 「또 길을 잃었어?」 마오가 쪼그려 앉자 코볼트가 고개를 젓고 분필을 내밀었다.
+		PRINTL 녀석이 그린 샛길은 마오의 것보다 계단이 두 개나 적었다. 릴리가 의자를 하나 더 가져왔다.
+		PRINTW 「첫 손님인 줄 알았더니 면접 보러 왔네.」
+	ELSE
+		PRINTL 분실물 보관소 첫 장에는 ‘나무패 반쪽, 문이 새겨져 있음’이라고 적혀 있었다.
+		PRINTL 「입구에 걸어 둔 건데 누가 가져왔지?」 릴리가 묻자 마오가 굴뚝이 새겨진 반쪽을 옆에 내려놓았다.
+		PRINTL 「주인한테 돌려주려고. 여기, 찾았다는 뜻으로 이름 써.」
+		PRINTW 릴리는 인수인 칸에 동생 이름부터 썼다. 「넌 내가 찾았잖아.」
+	ENDIF
+	FLAG:794 = 3
+ENDIF
+RETURN 0
+
 @GATE_JOURNAL
 IF FLAG:797 == 0
 	PRINTL 벽 너머의 노크
