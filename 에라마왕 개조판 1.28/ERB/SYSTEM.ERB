@@ -41,6 +41,14 @@ FLAG:37 = 1
 
 MONEY = 1000000000
 
+; 신규 던전만 준비 상태로 시작. 기존 세이브에는 지급하지 않는다.
+IF FLAG:502 == 0
+	FLAG:8 |= 64
+	ITEM:100 += 10
+	ITEM:60 += 5
+	FLAG:300 = 60
+ENDIF
+
 ;2D모드 맵 생성
 IF FLAG:502 == 1
 	CALL GEO_TEST

@@ -36,6 +36,10 @@ export function transformSaveSource(relative, source, { lazyLocals = true, paged
     if (global) replace('vm.getValue("GLOBAL").value.map((value) => value.toString())', 'compactIntegers(vm.getValue("GLOBAL").value, vm.getValue("GLOBAL").saveShape)');
     else replace('characterCell.value.map((value) => value.toString())', 'compactIntegers(characterCell.value, characterCell.saveShape)');
   } else if (relative.startsWith('statement/')) {
+    if (relative.endsWith('loaddata.js')) {
+      const marker = 'vm.getValue("LASTLOAD_VERSION").set(vm, BigInt(parsed.version), []);';
+      replace(marker, marker + '\n            vm.getValue("LASTLOAD_NO").set(vm, index, []);');
+    }
     // Numeric reset already invokes BigInt at each leaf. Keep upstream validation;
     // avoid allocating a second full nested array just to convert strings first.
     replace('cell.reset(value.map((v) => BigInt(v)));', 'cell.reset(value);', relative.endsWith('loaddata.js') ? 2 : 1);

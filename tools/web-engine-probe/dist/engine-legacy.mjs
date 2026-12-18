@@ -7248,6 +7248,7 @@ var LoadData = class extends Statement {
         }
       }
       vm.getValue("LASTLOAD_VERSION").set(vm, BigInt(parsed.version), []);
+      vm.getValue("LASTLOAD_NO").set(vm, index, []);
       vm.getValue("LASTLOAD_TEXT").set(vm, parsed.data.comment, []);
     } catch {
       throw new Error(`Save file ${file} is not in a valid format`);
@@ -10596,8 +10597,11 @@ function slotMenu(vm, title) {
     run: async function* () {
       yield* vm.printer.print("------------------------", /* @__PURE__ */ new Set(["L"]));
       yield* vm.printer.print(title, /* @__PURE__ */ new Set(["L"]));
-      for (let i = 0; i < SAVE_SLOT_COUNT; ++i) {
+      const slots = Array.from({ length: SAVE_SLOT_COUNT }, (_, i) => i);
+      if (title === "LOAD GAME") slots.unshift(99);
+      for (const i of slots) {
         const raw = await vm.external.getSavedata(savefile.game(i));
+        if (i === 99 && raw == null) continue;
         let label = "----";
         if (raw != null) {
           try {
@@ -10608,7 +10612,7 @@ function slotMenu(vm, title) {
             label = "(\uC190\uC0C1\uB41C \uB370\uC774\uD130)";
           }
         }
-        yield* vm.printer.print("[" + i + "] " + label, /* @__PURE__ */ new Set(["L"]));
+        yield* vm.printer.print("[" + i + "] " + (i === 99 ? "\uC790\uB3D9 \uC800\uC7A5 \xB7 " : "") + label, /* @__PURE__ */ new Set(["L"]));
       }
       yield* vm.printer.print("[" + SAVE_CANCEL + "] \uCDE8\uC18C", /* @__PURE__ */ new Set(["L"]));
       return null;
@@ -10660,7 +10664,7 @@ async function* LOADGAME(vm) {
       yield slotMenu(vm, "LOAD GAME");
       yield new Input(new Slice(FILE, 0, "INPUT", "INPUT".length));
       const input = Number(vm.getValue("RESULT").get(vm, [0]));
-      if (Number.isInteger(input) && input >= 0 && input < SAVE_SLOT_COUNT) {
+      if (Number.isInteger(input) && input >= 0 && (input < SAVE_SLOT_COUNT || input === 99)) {
         yield loadSlot(vm, input);
       } else {
         yield beginScene("TITLE");

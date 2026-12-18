@@ -155,8 +155,11 @@ function slotMenu(vm, title) {
         run: async function* () {
             yield* vm.printer.print("------------------------", new Set(["L"]));
             yield* vm.printer.print(title, new Set(["L"]));
-            for (let i = 0; i < SAVE_SLOT_COUNT; ++i) {
+            const slots = Array.from({length: SAVE_SLOT_COUNT}, (_, i) => i);
+            if (title === "LOAD GAME") slots.unshift(99);
+            for (const i of slots) {
                 const raw = await vm.external.getSavedata(savefile.game(i));
+                if (i === 99 && raw == null) continue;
                 let label = "----";
                 if (raw != null) {
                     try {
@@ -168,7 +171,7 @@ function slotMenu(vm, title) {
                         label = "(손상된 데이터)";
                     }
                 }
-                yield* vm.printer.print("[" + i + "] " + label, new Set(["L"]));
+                yield* vm.printer.print("[" + i + "] " + (i === 99 ? "자동 저장 · " : "") + label, new Set(["L"]));
             }
             yield* vm.printer.print("[" + SAVE_CANCEL + "] 취소", new Set(["L"]));
             return null;
@@ -220,7 +223,7 @@ export async function* LOADGAME(vm) {
             yield slotMenu(vm, "LOAD GAME");
             yield new Input(new Slice(FILE, 0, "INPUT", "INPUT".length));
             const input = Number(vm.getValue("RESULT").get(vm, [0]));
-            if (Number.isInteger(input) && input >= 0 && input < SAVE_SLOT_COUNT) {
+            if (Number.isInteger(input) && input >= 0 && (input < SAVE_SLOT_COUNT || input === 99)) {
                 yield loadSlot(vm, input);
             }
             else {
@@ -814,6 +817,15 @@ import * as U from "../../parser/util";`);
 
 export function compatFixPlugin(engine) {
   return { name: 'era-compat-fix-v1', setup(build) {
+    // Optimized builds own this loader in save-build-plugin.
+    if (!build.initialOptions.plugins.some(p => p.name === 'era-save-memory-v1')) {
+      build.onLoad({ filter: /[\\/]build[\\/]statement[\\/]command[\\/]loaddata\.js$/ }, async args => {
+        const patch = makeReplace('LASTLOAD_NO', await readFile(args.path, 'utf8'));
+        const marker = 'vm.getValue("LASTLOAD_VERSION").set(vm, BigInt(parsed.version), []);';
+        patch.apply(marker, marker + '\n            vm.getValue("LASTLOAD_NO").set(vm, index, []);');
+        return { contents: patch.result(), loader: 'js', resolveDir: path.dirname(args.path) };
+      });
+    }
     build.onLoad({ filter: /[\\/]build[\\/]statement[\\/]command[\\/]case\.js$/ }, async args => ({
       contents: transformCaseSource(await readFile(args.path, 'utf8')),
       loader: 'js', resolveDir: path.dirname(args.path)

@@ -15,6 +15,8 @@
 #DIM MON_ID
 #DIM MON_ATK
 #DIM MON_NUM
+#DIM SEND_HALF
+#DIM SEND_THIRD
 ;---------------------------
 
 ;地上征服後
@@ -138,25 +140,33 @@ CALL VITAL_BAR, 0, 0
 
 PRINTL  
 MON_NUM = 0
+SEND_HALF = 0
+SEND_THIRD = 0
 REPEAT 90
 	MON_ID = COUNT + 100
 	SIF ITEM:MON_ID < 1
 		CONTINUE
 	MON_NUM += ITEM:MON_ID
+	SEND_HALF += ITEM:MON_ID / 2
+	SEND_THIRD += ITEM:MON_ID / 3
 REND
 PRINTFORML 당신의 부하 수 {MON_NUM}체
+SIF MON_NUM >= 600
+	PRINTL 종류별로 나누고 남는 병력은 던전을 지킵니다.
 DRAWLINE
 
 IF MON_NUM < 600
 	PRINTL [-] - 몬스터가 부족합니다. 최소한 600체는 필요합니다.
 ELSE
 	PRINTL [0] - 몬스터의 절반을 침공시킨다（자금・포로）
+	PRINTFORML     출격 {SEND_HALF}체 / 잔류 {MON_NUM - SEND_HALF}체
 ENDIF
 PRINTL [1] - 마왕의 마법을 사용한다（경험치）
 IF MON_NUM < 600
 	PRINTL [-] - 몬스터가 부족합니다. 최소한 600체는 필요합니다.
 ELSE
 	PRINTL [2] - 노예와 몬스터의 1/3을 침공시킨다（자금・경험치・포로）
+	PRINTFORML     출격 {SEND_THIRD}체 / 잔류 {MON_NUM - SEND_THIRD}체
 ENDIF
 PRINTL [3] - 노예에게 약탈로 자금을 모으게한다（자금・경험치）
 PRINTL [999] - 그만둔다
@@ -201,9 +211,8 @@ IF TMP0_I == 0
 		SIF E:6 != 0
 			MON_ATK += E:1
 		
-		ITEM:MON_ID /= 2
-		
-		SINKOU += MON_ATK * ((ITEM:MON_ID / 9) + 1)
+		CALL INVASION_DEPLOY, MON_ID, 2, MON_ATK
+		SINKOU += RESULT
 	REND
 	;モンスターカンストで最大約19万の1/20
 	SINKOU /= 20
@@ -319,9 +328,8 @@ ELSEIF TMP0_I == 2
 			
 		SIF E:6 != 0
 			MON_ATK += E:1
-		ITEM:MON_ID /= 3
-		SINKOU += MON_ATK * ((ITEM:MON_ID / 9) + 1)
-		ITEM:MON_ID *= 2
+		CALL INVASION_DEPLOY, MON_ID, 3, MON_ATK
+		SINKOU += RESULT
 	REND
 
 	;モンスターカンストで最大約12万の1/20
@@ -965,6 +973,15 @@ ENDIF
 
 CALL INVASION_CHECK
 RETURN 1
+
+; 출격한 병력만 차감하고 그 수로 전력을 계산한다.
+@INVASION_DEPLOY, ARG:0, ARG:1, ARG:2
+#DIM SENT_COUNT
+SENT_COUNT = ITEM:(ARG:0) / ARG:1
+SIF SENT_COUNT < 1
+	RETURN 0
+ITEM:(ARG:0) -= SENT_COUNT
+RETURN ARG:2 * ((SENT_COUNT / 9) + 1)
 
 @INVASION_CHECK
 

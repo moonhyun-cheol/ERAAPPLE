@@ -154,7 +154,7 @@ test('thin client: shop/command menu buttons are clickable and a click advances 
   const obs = { enteredShop: false, pickedItem: false, gaveQty: false, roundsAfterPick: 0,
     reachedShop: false, buttonFreeze: null, clickAdvanced: false, inputs: 0, decisions: [], clicks: [] };
   const fnVisits = new Map();
-  let lastLen = 0;
+  let previousRows = new Set();
   let peakDomButtons = 0, peakRows = 0, shopTurns = 0;
 
   for (let step = 0; step < 400; step++) {
@@ -163,11 +163,11 @@ test('thin client: shop/command menu buttons are clickable and a click advances 
     const cur = probe.waiting; if (!cur) break;
     obs.inputs++;
 
-    const prevLen = lastLen;
+    const prev = previousRows;
     const rows = OUTPUT.querySelectorAll('.game-line');
-    const newRows = rows.slice(Math.max(0, prevLen));
+    const newRows = rows.filter(row => !prev.has(row));
     const screen = newRows.map(r => r.textContent).join('\n');
-    lastLen = rows.length;
+    previousRows = new Set(rows);
 
     const uniq = parseChoices(screen);
     const isTitle = /NEW GAME/.test(screen) && /LOAD GAME/.test(screen) && !screen.includes('[100]');

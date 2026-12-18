@@ -49,6 +49,10 @@ class El {
     }
   }
   remove() { if (this.parent) { const i = this.parent.children.indexOf(this); if (i >= 0) this.parent.children.splice(i, 1); this.parent = null; } }
+  contains(node) {
+    for (let n = node; n; n = n.parent) if (n === this) return true;
+    return false;
+  }
   get firstChild() { return this.children[0] || null; }
   get lastChild() { return this.children[this.children.length - 1] || null; }
   get firstElementChild() { return this.children[0] || null; }
@@ -193,7 +197,7 @@ test('adversarial transport: shop menu still recovers and advances under resend/
   const obs = { enteredShop: false, pickedItem: false, gaveQty: false, roundsAfterPick: 0,
     reachedShop: false, buttonFreeze: null, clickAdvanced: false, inputs: 0, clicks: [], stalls: 0 };
   const fnVisits = new Map();
-  let lastLen = 0;
+  let previousRows = new Set();
 
   for (let step = 0; step < 500; step++) {
     if (probe.ended || probe.error) break;
@@ -202,11 +206,11 @@ test('adversarial transport: shop menu still recovers and advances under resend/
     const cur = probe.waiting; if (!cur) break;
     obs.inputs++;
 
-    const prevLen = lastLen;
+    const prev = previousRows;
     const rows = OUTPUT.querySelectorAll('.game-line');
-    const newRows = rows.slice(Math.max(0, prevLen));
+    const newRows = rows.filter(row => !prev.has(row));
     const screen = newRows.map(r => r.textContent).join('\n');
-    lastLen = rows.length;
+    previousRows = new Set(rows);
 
     const uniq = parseChoices(screen);
     const isTitle = /NEW GAME/.test(screen) && /LOAD GAME/.test(screen) && !screen.includes('[100]');

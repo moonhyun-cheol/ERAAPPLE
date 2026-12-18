@@ -99,6 +99,8 @@ async function runDirect(source, store) {
     getTime, getFont
   });
   const decider = makeDecider();
+  let gateChanges = 0;
+  const read = (name, ...idx) => vm.getValue(name).get(vm, idx);
   const events = [];
   const inputs = [];                 // the recorded sequence B will replay 1:1
   let input = null, ended = false, reachedShop = false, buffer = '';
@@ -109,8 +111,18 @@ async function runDirect(source, store) {
     const event = next.value;
     if (['input', 'wait', 'tinput'].includes(event.type)) {
       const topFn = vm.contextStack?.map(c => c?.fn?.name).filter(Boolean).slice(-1)[0] ?? '?';
-      const choice = decider.decide(event.type, buffer, topFn);
-      if (decider.sawShop) { await generator.return(); reachedShop = true; break; }
+      let choice = decider.decide(event.type, buffer, topFn);
+      if (decider.sawShop) {
+        assert.equal(read('MONEY'), 1000000000n);
+        assert.equal(read('ITEM',100), 10n);
+        assert.equal(read('ITEM',60), 5n);
+        assert.equal(read('FLAG',300), 60n);
+        assert.equal(read('FLAG',8) & 64n, gateChanges === 1 ? 0n : 64n);
+        assert.match(buffer, gateChanges === 1 ? /입구 개방 중/ : /신규 용사 입장 차단 중/);
+        if (gateChanges === 2) { await generator.return(); reachedShop = true; break; }
+        choice = '505';
+        gateChanges++;
+      }
       inputs.push(choice);
       buffer = '';
       input = choice;

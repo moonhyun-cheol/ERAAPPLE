@@ -170,6 +170,18 @@ ELSE
 	CALL DRAW_HAVEITEMS
 ENDIF
 
+IF FLAG:502 == 0
+	IF GETBIT(FLAG:8,6)
+		PRINTL 신규 용사 입장 차단 중   [505] 입구 열기
+		IF DAY <= 30
+			PRINTFORML 1층 코볼트 {ITEM:100}체 · 떨어지는함정 재고 {ITEM:60}개
+			PRINTL 매일 몬스터가 소환됩니다. 던전에서 함정 배치와 요격 설정을 확인하세요.
+		ENDIF
+	ELSE
+		PRINTL 입구 개방 중   [505] 신규 용사 입장 막기
+	ENDIF
+ENDIF
+
 ;仕切り線 & コマンドパネルタイトル
 DRAWLINEFORM %UNICODE(0x2500)%
 SETFONT "ARIEL BLACK"
