@@ -8,6 +8,7 @@
 #DIM MAX_LEN = 10, 10, 10
 #DIM SUCCESS
 #DIM QUEST_FLAG
+#DIM NORMAL_DEFENSE
 ;--------------------------------------------------
 ;ARG:0 = リーダー
 ;Aが行動キャラNo Cが敵NPC隊列記憶
@@ -20,6 +21,7 @@ SIF CFLAG:(ARG:0):530 == 1
 	RETURN 0
 
 ;対戦相手選択
+NORMAL_DEFENSE = CFLAG:(ARG:0):1 == 2
 
 IF CFLAG:(ARG:0):1 == 12
 	;イベントダンジョン
@@ -325,10 +327,14 @@ FOR TURN, 0, 99
 	;攻撃を行った勇者が堕ちたか判定
 	CALL DEATH_CHECK, ATKER
 	IF RESULT == 2
+		SIF NORMAL_DEFENSE
+			CALL FIRST_GUARD_REPORT, 2
 		SIF FLAG:5 & 1
 			CALL RYOUZYOKU
 		BREAK
 	ELSEIF RESULT == 1
+		SIF NORMAL_DEFENSE
+			CALL FIRST_GUARD_REPORT, 1
 		;勝利セリフ
 		DRAWLINE
 		CALL VICTORY_KOUJO
@@ -367,6 +373,26 @@ RETURN 0
 
 
 ;-----------------------------
+; 일반 전투 최초 결착만 기록. 1 방위대 전멸 / 2 침입자 한 명 전투 불능.
+@FIRST_GUARD_REPORT, ARG:0
+SIF FLAG:798 == 0 || FLAG:795 != 0
+	RETURN 0
+FLAG:795 = ARG:0
+PRINTL 당직일지 | 첫 교전
+IF ARG:0 == 2
+	PRINTL 침입자 한 명이 쓰러졌다. 초소에서 환성이 터지자 음마가 다급히 손을 저었다.
+	PRINTL 「다들 조용히 좀! 아직 발소리가 몇 개인지 못 셌단 말이에요.」
+ELSE
+	PRINTL 방위대가 무너졌다. 음마가 지도 위에서 깃발 하나를 뽑았다. 손끝이 떨렸다.
+	PRINTL 「지도에선 깃발 하나네요. 아까 교대할 때는 이름을 다 부르는 데도 한참 걸렸는데.」
+ENDIF
+IF FLAG:797 == 1 || FLAG:797 == 3
+	PRINTL 당신이 장부를 당겨 오자 음마가 펜을 건넸다. 「오늘은 서명만으론 안 돼요. 처음부터 적어 주세요.」
+ELSEIF FLAG:797 == 2 || FLAG:797 == 4
+	PRINTL 음마는 장부에 귀를 대듯 몸을 숙였다. 이번에는 잉크 한 방울도 번지지 않았다.
+ENDIF
+RETURN 0
+
 @MONSTER_LIST
 #DIM ID
 #DIM LV
@@ -520,8 +546,8 @@ REPEAT 3
 	B += 1
 REND
 
-;全滅時
-IF B >= 400
+; 99,199,299 모두 비면 마지막 증가 후 B는 300
+IF B >= 300
 	IF FLAG:5 & 32 || CFLAG:(ARG:0):700 
 		PRINTL 방위 몬스터는 전멸했다………
 		WAIT
@@ -841,8 +867,8 @@ REPEAT 3
 	B += 1
 REND
 
-;全滅時
-IF B >= 400
+; 99,199,299 모두 비면 마지막 증가 후 B는 300
+IF B >= 300
 	IF FLAG:5 & 32 || CFLAG:(A):700 
 		PRINTL 방위 몬스터는 전멸했다………
 		WAIT

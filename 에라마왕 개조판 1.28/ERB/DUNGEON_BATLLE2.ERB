@@ -331,7 +331,7 @@ FOR TURN, 0, 20
 	ATKER = RESULT
 	A = RESULT
 	
-	IF ATKER >= 99
+	IF ATKER == -1
 		A = DEFER
 		ATKER = DEFER
 		;モンスターが選択された場合, モンスター戦闘と同じ処理になる
@@ -496,7 +496,7 @@ RETURN 0
 ;MEMBER = パーティー人数
 ;E      = モンスター
 ;MONID  = モンスターID
-;モンスターの攻撃の場合モンスター数のID（99,199,299）が返る
+; 캐릭터 번호는 0 이상. 몬스터 차례만 -1, 실제 부대는 MONSTER_ATTACK에서 선택.
 
 MEMBER = 1
 
@@ -509,8 +509,7 @@ MEMBER = 1
 ;SIF LOCAL > 0
 ;	MEMBER += 1
 
-FOR MONID, 0, 300
-	MONID += 99
+FOR MONID, 99, 300, 100
 	SIF E:MONID > 0
 		MEMBER += 1
 NEXT
@@ -521,32 +520,8 @@ LOCAL = ARG:1 % MEMBER
 ;何番目か分かったので対応する勇者を返却
 IF LOCAL == 0
 	RETURN ARG:0
-ELSEIF LOCAL == 1
-	;仲間モンスター
-	;全滅時も考える
-	FOR MONID, 0, 300
-		MONID += 99
-		SIF E:MONID > 0
-			RETURN MONID
-	NEXT
-	
-ELSEIF LOCAL == 2
-	FOR MONID, 100, 300
-		MONID += 99
-		SIF E:MONID > 0
-			RETURN MONID
-	NEXT
-ELSEIF LOCAL == 3
-	;299以外あり得ないが, 一応
-	FOR MONID, 200, 300
-		MONID += 99
-		SIF E:MONID > 0
-			RETURN MONID
-	NEXT
 ENDIF
-
-;念のためいなかったらリーダーが返る
-RETURN ARG:0
+RETURN -1
 
 
 ;------------------------------

@@ -287,6 +287,8 @@ async function replayDays(openDay, target, fast = false) {
             if (day === target) {
               assert.ok(saves.has('save99.sav'));
               assert.equal(first !== null, opened);
+              assert.ok(opened ? [1,2].includes(read('FLAG',795)) : read('FLAG',795) === 0);
+              console.log('first guard result',read('FLAG',795));
               console.log({fast, waits});
               return {history, waits};
             }

@@ -20,6 +20,32 @@ FLAG:798 = 0
 CALL ENTER_ENEMY, 0
 CALL ENTER_ENEMY, 0`).join('\n')}
 PRINTFORML ENTERED:{CHARANUM}
+E:99 = 0
+E:199 = 0
+E:299 = 0
+A = 1
+CFLAG:1:570 = 100
+E:300 = 100
+CALL SLAVE_MONSTER_ATTACK
+PRINTFORML EMPTY:{RESULT}
+CFLAG:1:570 = 0
+CALL SELECT_SLAVE, 99, 1
+PRINTFORML SOLO:{RESULT}
+E:199 = 2
+E:299 = 1
+${[0,1,2,3].map(turn=>`CALL SELECT_SLAVE, 100, ${turn}
+PRINTFORML SLOT${turn}:{RESULT}`).join('\n')}
+FLAG:798 = 0
+CALL FIRST_GUARD_REPORT, 1
+PRINTFORML BEFORE:{FLAG:795}
+FLAG:798 = 1
+CALL FIRST_GUARD_REPORT, 2
+CALL FIRST_GUARD_REPORT, 1
+PRINTFORML KEPT:{FLAG:795}
+FLAG:795 = 0
+FLAG:797 = 3
+CALL FIRST_GUARD_REPORT, 1
+PRINTFORML LOSS:{FLAG:795}
 CALL ENDING_1
 FLAG:92 = 1
 CALL ARCANA_FORT
@@ -49,6 +75,8 @@ for (const engine of ['engine-legacy','engine']) test(engine+' first entry and f
  await game.return();
  for(const phrase of ['BLOCKED:0,1','ENTERED:7','양손으로 창','종줄을 같이','경종을 울리는 발판','인간계를 장악했다','MAP:1','MAP:7','귀퉁이의 먹점','세 개의 문양','벽을 부숴','FINISHED:2'])assert.ok(text.includes(phrase),phrase+': '+text.slice(-300));
  assert.equal(text.split('초소 기록 |').length-1,3);
+ for(const marker of ['EMPTY:1','SOLO:99','SLOT0:100','SLOT1:-1','SLOT2:-1','SLOT3:100','BEFORE:0','KEPT:2','LOSS:1','발소리가 몇 개인지','깃발 하나네요','잉크 한 방울','서명만으론']) assert.ok(text.includes(marker),marker);
+ assert.equal(text.split('당직일지 | 첫 교전').length-1,2);
  assert.equal(text.split('벽을 부숴').length-1,1);
  assert.equal(text.split('의식서 83쪽').length-1,2);
 });
