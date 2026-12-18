@@ -161,8 +161,59 @@ ELSEIF RESULT == 504
 ELSEIF RESULT == 505 && FLAG:502 == 0
 	; 설정 24번과 같은 장벽. 다른 옵션은 그대로 둔다.
 	INVERTBIT FLAG:8,6
+ELSEIF RESULT == 506 && FLAG:502 == 0
+	CALL GATE_JOURNAL
 ENDIF
 
+RETURN 0
+
+; FLAG:797 0 미열람 / 1,2 당직 선택 / 3,4 개방 후 확인. 수치 효과 없음.
+@GATE_JOURNAL
+IF FLAG:797 == 0
+	PRINTL 벽 너머의 노크
+	PRINTL 음마가 낡은 장부를 펼쳤다. 수백 장에 걸쳐 같은 문장이 이어졌다.
+	PRINTL 「오늘도 응답 없음.」
+	PRINTL 첫 장은 단정한 필체다. 중간부터 글씨가 몇 번 바뀌었다. 마지막 줄에는 잉크가 번져 있었다.
+	PRINTL 「어머니께 인수인계 받을 때 딱 하나 못 여쭤본 게 있어요. 대답이 오면 뭘 적어야 하죠?」
+	IF ITEM:100 > 0
+		PRINTL 문가에서 코볼트 한 마리가 앞발에 인주를 묻힌 채 차례를 기다리고 있다.
+	ENDIF
+	IF ITEM:60 == 0
+		PRINTL 음마가 일지 귀퉁이에 작게 적었다. ‘떨어지는함정 재고 없음. 발주 확인.’
+	ELSEIF FLAG:300 == 60
+		PRINTL 일지 귀퉁이에 ‘1층 A 앞에서는 절대 뒷걸음질 치지 말 것’이라고 세 번이나 밑줄이 그어져 있다.
+	ENDIF
+$JOURNAL_CHOICE
+	PRINTL [1] 직접 서명한다   [2] 당직자에게 맡긴다   [0] 나중에
+	INPUT
+	IF RESULT == 0
+		RETURN 0
+	ELSEIF RESULT == 1
+		FLAG:797 = 1
+		PRINTL ‘마왕 귀환. 첫 당직은 내가 선다.’
+		PRINTFORMW 「그럼 전 퇴근합니다. 혹시 모르니 퇴근한다는 말 한 번만 더 해 봐도 될까요?」
+	ELSEIF RESULT == 2
+		FLAG:797 = 2
+		PRINTL 음마는 한참 펜대를 씹더니 큼직하게 썼다. ‘오늘부터는 이쪽에서 대답할 것.’
+		PRINTFORMW 「아직 밖에서 누가 부른 적은 없지만요.」
+	ELSE
+		GOTO JOURNAL_CHOICE
+	ENDIF
+ELSEIF GETBIT(FLAG:8,6) == 0 && (FLAG:797 == 1 || FLAG:797 == 2)
+	PRINTL 빈 초소
+	PRINTL 열린 문 너머에서 똑, 똑. 나가 보니 아무도 없다. 바람에 문고리가 돌벽을 두드리고 있었다.
+	IF FLAG:797 == 1
+		PRINTL 등 뒤에서 하품 소리가 났다. 퇴근했다던 음마가 베개를 옆구리에 끼고 서 있다.
+		PRINTL 「침대에 누우니까 이상하게 조용해서요. 저 소릴 안 듣고 잔 적이 없거든요.」
+		PRINTL 초소 의자 둘을 붙여 주었다. 세 번째 노크가 울리기도 전에 코 고는 소리가 났다.
+	ELSE
+		PRINTL 음마는 문고리를 끈으로 묶었다. 그러고는 손등으로 돌벽을 두 번 두드렸다.
+		PRINTL 「바람인 거 알아요. 그래도 어제까지 저쪽에 있던 게 저라서요.」
+		PRINTL 당신도 반대편 벽을 두 번 두드렸다. 잠시 뒤, 벽 너머에서 웃음이 샜다.
+	ENDIF
+	FLAG:797 += 2
+	PRINTFORMW 당직일지 맨 아래에 처음 보는 항목이 생겼다. ‘답신 시각.’
+ENDIF
 RETURN 0
 
 

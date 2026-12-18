@@ -99,7 +99,13 @@ async function runDirect(source, store) {
     getTime, getFont
   });
   const decider = makeDecider();
-  let gateChanges = 0;
+  const steps = [
+    [/506.*벽 너머의 노크/, '506', 0], [/직접 서명한다/, '0', 0],
+    [/506.*벽 너머의 노크/, '506', 0], [/직접 서명한다/, '1', 0],
+    [/퇴근합니다/, '', 1], [/입구를 열면/, '505', 1],
+    [/입구 개방 중.*506.*빈 초소/, '506', 1], [/코 고는 소리/, '', 3],
+    [/입구 개방 중/, '505', 3], [/신규 용사 입장 차단 중/, null, 3]
+  ];
   const read = (name, ...idx) => vm.getValue(name).get(vm, idx);
   const events = [];
   const inputs = [];                 // the recorded sequence B will replay 1:1
@@ -117,11 +123,15 @@ async function runDirect(source, store) {
         assert.equal(read('ITEM',100), 10n);
         assert.equal(read('ITEM',60), 5n);
         assert.equal(read('FLAG',300), 60n);
-        assert.equal(read('FLAG',8) & 64n, gateChanges === 1 ? 0n : 64n);
-        assert.match(buffer, gateChanges === 1 ? /입구 개방 중/ : /신규 용사 입장 차단 중/);
-        if (gateChanges === 2) { await generator.return(); reachedShop = true; break; }
-        choice = '505';
-        gateChanges++;
+        const [expected, action, state] = steps.shift();
+        assert.match(buffer, expected);
+        assert.equal(read('FLAG',797), BigInt(state));
+        assert.equal(read('FLAG',8) & 64n, steps.length >= 1 && steps.length <= 3 ? 0n : 64n);
+        if (action === null) {
+          assert.doesNotMatch(buffer, /\[506\]/);
+          await generator.return(); reachedShop = true; break;
+        }
+        choice = action;
       }
       inputs.push(choice);
       buffer = '';

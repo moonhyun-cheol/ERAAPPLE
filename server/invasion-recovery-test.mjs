@@ -22,6 +22,9 @@ FLAG:81 = 10000
 FLAG:86 = 10000
 FLAG:88 = 10000
 FLAG:90 = 10000
+CALL GATE_JOURNAL
+CALL GATE_JOURNAL
+CALL GATE_JOURNAL
 CALL INVASION_EVENT, 1
 CALL INVASION_EVENT, 2
 CALL INVASION_EVENT, 3
@@ -32,6 +35,7 @@ ITEM:41 = 3
 BOUGHT = 41
 CALL TEST_BUY
 SAVEDATA 99, "checkpoint"
+FLAG:797 = 0
 MONEY = 0
 LOADGAME`));
 for (const engine of ['engine-legacy', 'engine']) test(engine + ' campaign milestones, refund and recovery', async () => {
@@ -47,6 +51,8 @@ for (const engine of ['engine-legacy', 'engine']) test(engine + ' campaign miles
     if (done || get('LASTLOAD_NO') === 99n) break;
     if (e.type === 'content') text += e.children.map(c=>c.text).join('');
     if (e.type === 'input') input = text.includes('[99] 자동 저장') ? '99' : text.includes('인간계 1/5') ? '100' : '999';
+    if (e.type === 'input' && text.includes('직접 서명한다') && !text.includes('인간계 1/5')) input = '2';
+    if (e.type === 'wait') input = '';
   }
   await game.return();
   assert.ok(text.includes('출격 299체 / 잔류 301체'));
@@ -60,6 +66,9 @@ for (const engine of ['engine-legacy', 'engine']) test(engine + ' campaign miles
   assert.equal(text.match(/\/5 \|/g)?.length,20);
   assert.ok(text.includes('[99] 자동 저장'));
   assert.equal(get('LASTLOAD_NO'),99n);
+  assert.equal(get('FLAG',797),4n);
+  assert.equal(text.split('벽 너머에서 웃음').length,2);
+  assert.match(text,/답은 어디서 오나요/);
   assert.equal(get('MONEY'),10000n);
   assert.equal(get('ITEM',41),2n);
   for (const id of [93,94,95,96]) assert.equal(get('FLAG',id),5n);

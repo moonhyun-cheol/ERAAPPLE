@@ -24,7 +24,7 @@ IF FLAG:92
 	ELSEIF FLAG:92 == 14 || FLAG:92 == 13 ||FLAG:92 == 11 || FLAG:92 == 7
 		PRINT 남은 아르카나나이트는 
 		SIF (FLAG:92 & 1) == 0
-			PRINT 블랙다이아몬드 
+			PRINT 블랙다이아
 		SIF (FLAG:92 & 2) == 0
 			PRINT 실버스페이드 
 		SIF (FLAG:92 & 4) == 0
@@ -67,40 +67,54 @@ ELSE
 	ENDIF
 ENDIF
 
+$ARCANA_MAP
 ;동서남북의 문
 ;FLAG:92 = 요새 침공도 (&1:동 &2:남 &4:서 &8:북)
 DRAWLINE
-PRINTW 당신은 하나의 거점을 선택하여 용사를 보내 아르카나 나이트를 쓰러트려야 한다.
+PRINTL 공략할 거점을 고른 뒤 출격할 용사를 지정하세요.
 
 IF FLAG:92 & 1 
 	PRINTL [*] - 동쪽 거점(이미 공략 완료되어 있습니다.)
 ELSE
-	PRINTL [0] - 동쪽 거점
+	PRINTL [0] - 동쪽 거점 · 블랙다이아
 ENDIF
 
 IF FLAG:92 & 4
 	PRINTL [*] - 서쪽 거점(이미 공략 완료되어 있습니다.)
 ELSE
-	PRINTL [1] - 서쪽 거점
+	PRINTL [1] - 서쪽 거점 · 화이트클럽
 ENDIF
 
 IF FLAG:92 & 2
 	PRINTL [*] - 남쪽 거점(이미 공략 완료되어 있습니다.)
 ELSE
-	PRINTL [2] - 남쪽 거점
+	PRINTL [2] - 남쪽 거점 · 실버스페이드
 ENDIF
 
 IF FLAG:92 & 8
 	PRINTL [*] - 북쪽 거점(이미 공략 완료되어 있습니다.)
 ELSE
-	PRINTL [3] - 북쪽 거점
+	PRINTL [3] - 북쪽 거점 · 골드하트
 ENDIF
 PRINTL [4] - 철수한다.
+PRINTL [5] - 적의 서신을 읽는다 (출격하지 않음)
 
 $INPUT_LOOP
 INPUT
 IF RESULT == 4
 	RETURN 0
+ELSEIF RESULT == 5
+	PRINTL 작전 전날 오간 편지다. 네 장 모두 봉랍을 뜯은 흔적이 없다.
+	PRINTL 동 · 블랙다이아 「내가 아는 얼굴이 오거든 문을 열어라. 성벽 위에서 옛 전우에게 화살을 먹일 순 없다. 내가 나가겠다.」
+	PRINTL 서 · 화이트클럽 「의식서 83쪽을 돌려주세요. 앞장은 주문이고 뒷장은 제가 읽던 소설의 결말이에요.」
+	PRINTL 남 · 실버스페이드 「83쪽은 내가 가지고 있다. 명령서엔 우리가 이겼을 때 할 일이 한 줄도 없어. 자네들 것도 그런가?」
+	PRINTL 북 · 골드하트 「다들 걱정도 많으셔라♪ 이기면 제가 저녁을 살게요. 지면요? 그땐 이 편지를 읽을 분이 내시겠죠.」
+	IF FLAG:92 == 14 || FLAG:92 == 13 || FLAG:92 == 11 || FLAG:92 == 7
+		PRINTL 봉랍을 전리품에 갖다 대자 세 개의 문양이 빛났다. 마지막 하나가 놓일 빈칸은 당신의 손바닥만 했다.
+	ELSE
+		PRINTL 네 장을 포개자 종이 귀퉁이의 먹점이 딱 맞았다. 누군가 처음부터 한 사람이 읽도록 베껴 썼다.
+	ENDIF
+	GOTO ARCANA_MAP
 ELSEIF RESULT >= 5
 	GOTO INPUT_LOOP
 ELSEIF RESULT < 0
@@ -459,6 +473,10 @@ PRINTW 빛은 탁자의 모서리를 지나 원을 그렸다. 당신에게는 �
 PRINTW 거점에 관한 소문은 처음부터 승자의 손에 네 장을 모으기 위한 미끼였던 것이다.
 PRINTW 그러나 네 거점은 이미 당신의 군대에 넘어갔다. 봉인진의 네 끝에서 흘러와야 할 힘도, 명령도 끊겨 있었다.
 PRINTW 당신은 닫히려는 원 위에 손을 얹었다. 주인을 잃은 의식이 떨렸다.
+IF FLAG:797 == 3 || FLAG:797 == 4
+	PRINTL 똑, 똑. 음마가 탁자 밑에서 손등으로 나무를 두드렸다. 「혹시 또 갇히시면요. 이번엔 얼마나 기다려요?」
+	PRINTL 당신은 두 번 두드려 답했다. 「기다리지 마라. 안에서든 밖에서든, 벽을 부숴.」
+ENDIF
 PRINTW 한번 갇혔던 감옥이다. 이번에는 어느 쪽에서 문을 잠글지 당신이 정한다.
 
 $ARCANA_COMPLETE_CHOICE
