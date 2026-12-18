@@ -30,19 +30,43 @@ CFLAG:A:513 = 0
 D:4 = ${n}
 CALL DUNGEON_TRAP
 PRINTFORML CHECK${i}:{ITEM:60},{MONEY},{CFLAG:A:860},{CFLAG:A:513};`).join('\n')}
+BOUGHT = -1
+FLAG:300 = 60
+FLAG:310 = 60
+FLAG:327 = 61
+FLAG:320 = 64
+TALENT:0:327 = 0
+ITEMSALES:64 = 1
+ITEM:60 = 2
+ITEM:61 = 4
+ITEM:64 = 0
+P = 123
+${[79,80,80,80].map((cash,i)=>`MONEY = ${cash}
+RESULT = 509
+CALL USERSHOP
+PRINTFORML ORDER${i}:{MONEY},{ITEM:60},{ITEM:61},{ITEM:64},{P},{ITEMSALES:64},{ITEMSALES:60};`).join('\n')}
 PRINTL FINISHED
 INPUT`));
 for (const engine of ['engine-legacy','engine']) test(engine+' summon and trap accounting',async()=>{
   const {compile}=await import(`../tools/web-engine-probe/dist/${engine}.mjs`);
   const vm=compile(files), game=vm.start({getTime:()=>1700000000000,getFont:()=>false,getSavedata:()=>undefined,setSavedata:()=>{}});
-  let text='';
+  let text='', input=null;
+  const answers=['5','5','0','5','1','5'];
   for(let i=0;i<500;i++){
-    const {value:e,done}=await game.next(null);
-    if(done || e.type==='input') break;
+    const {value:e,done}=await game.next(input);
+    input=null;
+    if(done) break;
+    if(e.type==='input') {
+      if(!answers.length) break;
+      input=answers.shift();
+    }
     if(e.type==='content') text+=e.children.map(c=>c.text).join('');
   }
   await game.return();
   assert.ok(text.includes('FINISHED'),text);
+  assert.ok(text.includes('총 80포인트 · 구매 후 잔액 0'),text);
+  ['79,2,4','80,2,4','0,5,5','80,5,5'].forEach((s,i)=>
+    assert.ok(text.includes(`ORDER${i}:${s},0,123,1,0`),text));
   assert.equal(text.split('소환했습니다').length-1,5,text);
   scenarios.forEach((s,i)=>assert.ok(text.includes(`CHECK${i}:${s[7]},500,0,${s[7]<s[4]?60:0}`),text));
 });
