@@ -89,3 +89,46 @@ for (const engine of ['engine-legacy','engine']) test(engine+' summon and trap a
   assert.equal(text.split('소환했습니다').length-1,5,text);
   scenarios.forEach((s,i)=>assert.ok(text.includes(`CHECK${i}:${s[7]},500,0,${s[7]<s[4]?60:0}`),text));
 });
+
+for (const engine of ['engine-legacy','engine']) test(engine+' roster paging, filters and individual routing',async()=>{
+  const {compile}=await import(`../tools/web-engine-probe/dist/${engine}.mjs`);
+  const source=new Map(files);
+  source.set('ERB/TITLE.ERB',`@SYSTEM_TITLE
+ADDCHARA 0
+REPEAT 105
+ ADDCHARA 17
+REND
+CALLNAME:100 = 별빛
+CFLAG:100:1 = 3
+CFLAG:100:501 = 4
+CFLAG:101:1 = 2
+CFLAG:105:1 = 0
+TALENT:102:애정 = 1
+BOUGHT = -1
+RESULT = 511
+CALL USERSHOP
+PRINTL ROSTER_END
+INPUT`);
+  const key='ERB/CHARA_INFO.ERB';
+  source.set(key,source.get(key).replace('@CHARA_INFO_INDIVIDUAL(ARG)',`@CHARA_INFO_INDIVIDUAL(ARG)
+PRINTFORML PICK:{ARG};
+RETURN 0
+@ORIGINAL_INDIVIDUAL(ARG)`));
+  const game=compile(source).start({getTime:()=>1700000000000,getFont:()=>false,getSavedata:()=>undefined,setSavedata:()=>{}});
+  const answers='21 1 20 6 13 2 1 12 1 14 1 15 별빛 1 15 없음 1 11 1 0'.split(' ');
+  let text='',input=null;
+  for(let i=0;i<3000;i++){
+    const {value:e,done}=await game.next(input);
+    if(done) break;
+    input=null;
+    if(e.type==='content') text+=e.children.map(c=>c.text).join('');
+    if(e.type==='input'||e.type==='inputs'){
+      if(!answers.length) break;
+      input=answers.shift();
+    }
+  }
+  await game.return();
+  assert.ok(text.includes('ROSTER_END'),text.slice(-300));
+  assert.ok(text.includes('4F요격중') && text.includes('총 0명'));
+  assert.deepEqual([...text.matchAll(/PICK:(\d+)/g)].map(m=>Number(m[1])),[97,100,100,101,102,100,105]);
+});
