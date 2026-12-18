@@ -267,12 +267,15 @@ FOR TURN, 0, 99
 		
 		DRAWLINE
 		
-		PRINTW VS
+		PRINTL VS
+		SIF !GETBIT(FLAG:796,0)
+			WAIT
 		
 		DRAWLINE
 		CALL MONSTER_LIST
 		DRAWLINE
-		WAIT
+		SIF !GETBIT(FLAG:796,0)
+			WAIT
 	ENDIF
 	
 	;攻撃を行い, またモンスターの反撃を受けるキャラを選定
@@ -809,7 +812,7 @@ SIF LOCAL:0 == 0
 	ITEM:(E:C) -= DEF
 SIF ITEM:(E:C) < 0
 	ITEM:(E:C) = 0
-SIF FLAG:5 & 32
+SIF (FLAG:5 & 32) && !GETBIT(FLAG:796,0)
 	WAIT
 RETURN 0
 
@@ -928,7 +931,7 @@ SIF LOCAL:0 == 0
 	ITEM:X -= Y
 SIF ITEM:X < 0
 	ITEM:X = 0
-SIF FLAG:5 & 32 || CFLAG:(A):700 
+SIF (FLAG:5 & 32 || CFLAG:(A):700) && !GETBIT(FLAG:796,0)
 	WAIT
 RETURN 0
 ;--------------------------------

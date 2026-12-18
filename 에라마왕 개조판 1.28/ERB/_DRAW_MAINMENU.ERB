@@ -180,6 +180,11 @@ IF FLAG:502 == 0
 	ELSE
 		PRINTL 입구 개방 중   [505] 신규 용사 입장 막기
 	ENDIF
+	IF GETBIT(FLAG:796,0)
+		PRINTL [507] 던전 일반 전투 · 연속 진행 → 한 단계씩 보기
+	ELSE
+		PRINTL [507] 던전 일반 전투 · 단계별 확인 → 연속으로 보기
+	ENDIF
 	IF FLAG:797 == 0
 		PRINTL [506] 음마의 당직일지 · 벽 너머의 노크
 	ELSEIF FLAG:797 == 1 || FLAG:797 == 2

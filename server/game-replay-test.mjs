@@ -237,9 +237,25 @@ test('S1 replay: session core matches a direct vm loop on the real game (output 
   });
 
 // Opt-in endurance replay: unmodified scripts, memory-only saves.
-if (['1','full'].includes(process.env.ERA_ENDURANCE)) for (const openDay of [Infinity, 10]) {
-  const target = openDay === Infinity || process.env.ERA_ENDURANCE === 'full' ? 200 : 30;
-  test(`day ${target}: open on ${openDay}`, async () => {
+const endurance = process.env.ERA_ENDURANCE;
+if (['1','full'].includes(endurance)) for (const openDay of [Infinity, 10]) {
+  const target = openDay === Infinity || endurance === 'full' ? 200 : 30;
+  test(`day ${target}: open on ${openDay}`, async () => { await replayDays(openDay, target); });
+}
+if (['step','fast'].includes(endurance)) test(`43-day comparison: ${endurance}`, async () => {
+  const {history} = await replayDays(10, 43, endurance === 'fast');
+  console.log('daily state SHA256', createHash('sha256').update(JSON.stringify(history)).digest('hex'));
+});
+if (endurance === 'pace') test('507 reduces pauses without changing the 43-day run', async () => {
+  const step = await replayDays(10, 43);
+  const fast = await replayDays(10, 43, true);
+  assert.deepEqual(fast.history, step.history);
+  assert.ok(fast.waits < step.waits);
+});
+
+async function replayDays(openDay, target, fast = false) {
+    let waits = 0, dayWaits = 0, toggled = false;
+    const history = [];
     const { files } = await loadGameSource(gameDir);
     const vm = compile(files), saves = new Map(), setup = makeDecider();
     vm.random.state = SEED;
@@ -255,11 +271,15 @@ if (['1','full'].includes(process.env.ERA_ENDURANCE)) for (const openDay of [Inf
         if (!['input','wait','tinput'].includes(v.type)) continue;
         const fn = vm.contextStack.at(-1)?.fn?.name;
         if (++stalled > 5000) assert.fail(`day ${last} ${fn}: ${text.slice(-180)}`);
-        if (v.type === 'wait') input = '';
+        if (v.type === 'wait') { input = ''; waits++; dayWaits++; }
         else if (/\[199\] 휴식/.test(text) && /\[505\]/.test(text)) {
           const day = read('DAY');
+          assert.equal(read('FLAG',796) & 1, Number(toggled));
           if (day !== last) {
             assert.ok(last < 0 || day === last+1, `${last} -> ${day}`);
+            if (last === 42) console.log({fast, day42Waits:dayWaits, prompts:stalled-1});
+            dayWaits = 0;
+            history.push([day,read('MONEY'),read('CHARANUM'),read('FLAG',798), ...Array.from({length:200},(_,i)=>read('ITEM',i))]);
             last = day; stalled = 0;
             if (read('FLAG',798)) first ??= day;
             if ([1,10,30,100,200].includes(day) || day === first) console.log(JSON.stringify({openDay:String(openDay),day,first,money:read('MONEY'),kobolds:read('ITEM',100),traps:read('ITEM',60),chars:read('CHARANUM')}));
@@ -267,10 +287,12 @@ if (['1','full'].includes(process.env.ERA_ENDURANCE)) for (const openDay of [Inf
             if (day === target) {
               assert.ok(saves.has('save99.sav'));
               assert.equal(first !== null, opened);
-              return;
+              console.log({fast, waits});
+              return {history, waits};
             }
           }
-          if (!opened && day >= openDay) { input = '505'; opened = true; }
+          if (fast && !toggled) { assert.match(text,/\[507\]/); input = '507'; toggled = true; }
+          else if (!opened && day >= openDay) { input = '505'; opened = true; }
           else input = '199';
         } else if (last < 0) input = setup.decide(v.type,text,fn);
         else input = text.match(/\[\s*(\d+)\s*\]/)?.[1] ?? '0';
@@ -278,5 +300,4 @@ if (['1','full'].includes(process.env.ERA_ENDURANCE)) for (const openDay of [Inf
       }
       assert.fail(`event limit on day ${last}`);
     } finally { await gen.return(); }
-  });
 }
