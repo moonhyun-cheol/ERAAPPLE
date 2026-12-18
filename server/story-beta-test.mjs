@@ -56,6 +56,26 @@ PRINTFORML MAP:{FLAG:92}
 FLAG:92 = 15
 CALL ARCANA_FORT
 CALL ARCANA_FORT
+ADDCHARA 17
+X = GETCHARA(17)
+CFLAG:X:1 = 0
+TALENT:X:85 = 1
+DAY = 49
+CALL K_11_LILY
+PRINTFORML EARLY:{GETCHARA(24)}
+DAY = 50
+CFLAG:X:497 = 1
+CALL K_11_LILY
+PRINTFORML EXCLUDED:{GETCHARA(24)}
+CFLAG:X:497 = 0
+FLAG:8 = 64
+CALL ENTER_ENEMY, 0
+PRINTFORML CLOSED:{GETCHARA(24)},{FLAG:223}
+FLAG:8 = 0
+CALL K_11_LILY
+CALL K_11_LILY
+Y = GETCHARA(24)
+PRINTFORML SISTER:{FLAG:223},{CFLAG:Y:501},{CFLAG:Y:1}
 PRINTFORML FINISHED:{FLAG:97}
 INPUT`));
 for (const engine of ['engine-legacy','engine']) test(engine+' first entry and fortress letters',async()=>{
@@ -79,4 +99,7 @@ for (const engine of ['engine-legacy','engine']) test(engine+' first entry and f
  assert.equal(text.split('당직일지 | 첫 교전').length-1,2);
  assert.equal(text.split('벽을 부숴').length-1,1);
  assert.equal(text.split('의식서 83쪽').length-1,2);
+ for(const phrase of ['EARLY:-1','EXCLUDED:-1','두 쪽짜리 집 | 부활 50일차','SISTER:1,1,2'])assert.ok(text.includes(phrase),phrase+text.slice(-350));
+ assert.equal(text.split('두 쪽짜리 집').length-1,1);
+ assert.ok(text.includes('CLOSED:-1,0'));
 });
