@@ -7,6 +7,14 @@ const {files}=await loadGameSource(fileURLToPath(new URL('../에라마왕 개조
 const entry='ERB/ENTER_ENEMY.ERB';
 files.set(entry,files.get(entry).replace('IF RAND(2) == 1','IF 1').replace('CALL CHAR_MAKE_INPORT','RESULT = 0').replace('CHARA = RAND(1, 17) + RAND(2)*30','CHARA = 1'));
 const title='ERB/TITLE.ERB';
+// Exercise floor routing, stopping before unrelated loot, encounters or ending effects.
+const dungeon='ERB/DUNGEON.ERB';
+files.set(dungeon,files.get(dungeon)
+ .replace('CALL CAMPAIGN_ROOM,FLOOR','RESULT = 777')
+ .replace('CALL CAMPAIGN_QUEST,ARG:0','RESULT = FLAG:401')
+ .replace('CALL ADD_EX_ITEM, -1, ARG:0, 0','PRINTFORML ROOMCHECK:{ROOM}')
+ .replace('CALL CAMPAIGN_ENDING,ARG:0','PRINTL ROUTE:ENDING\nRETURN 0')
+ .replace('ELSEIF FLOOR >= 9','ELSEIF FLOOR == 6\nPRINTFORML ROUTE:CONTINUE:{D:20 >= 100}\nRETURN 0\nELSEIF FLOOR >= 9'));
 files.set(title,files.get(title).replace('@SYSTEM_TITLE',`@SYSTEM_TITLE
 ADDCHARA 0
 MASTER = 0
@@ -94,15 +102,46 @@ RESULT = 508
 CALL USERSHOP
 CALL SISTERS_AT_BASE, 1
 PRINTFORML TODAY:{FLAG:794},{FLAG:793}
+CALL SISTERS_AT_BASE, 0
 DAY = 51
 CALL SISTERS_AT_BASE, 0
 CALL SISTERS_AT_BASE, 1
 CALL SISTERS_AT_BASE, 1
+DAY = 52
+FLAG:795 = 0
+CALL SISTERS_AT_BASE, 1
+PRINTFORML PENDING:{FLAG:794}
+FLAG:795 = 1
+RESULT = 508
+CALL USERSHOP
+CALL SISTERS_AT_BASE, 1
+PRINTFORML GUIDE:{FLAG:794}
 FLAG:794 = 0
 CALL SISTERS_AT_BASE, 1
-DAY = 52
+DAY = 53
+CALL SISTERS_AT_BASE, 1
+DAY = 54
+FLAG:795 = 2
+CALL SISTERS_AT_BASE, 0
 CALL SISTERS_AT_BASE, 1
 PRINTFORML ENDROOM:{FLAG:794}
+FLAG:794 = 3
+CALL SISTERS_AT_BASE, 1
+PRINTFORML LEGACY:{FLAG:794}
+FLAG:400 = 1
+FLAG:355 = 555
+CFLAG:Y:501 = 6
+CFLAG:Y:502 = 100
+CFLAG:Y:530 = 0
+CFLAG:Y:507 = 0
+CFLAG:Y:1 = 2
+CALL DUNGEON, Y
+CFLAG:Y:1 = 12
+FLAG:401 = 1
+CALL DUNGEON, Y
+FLAG:401 = 0
+CALL DUNGEON, Y
+PRINTFORML RETREAT:{CFLAG:Y:501},{CFLAG:Y:502},{CFLAG:Y:507}
 PRINTFORML FINISHED:{FLAG:97}
 INPUT`));
 for (const engine of ['engine-legacy','engine']) test(engine+' first entry and fortress letters',async()=>{
@@ -129,5 +168,7 @@ for (const engine of ['engine-legacy','engine']) test(engine+' first entry and f
  for(const phrase of ['EARLY:-1','EXCLUDED:-1','두 쪽짜리 집 | 부활 50일차','SISTER:1,1,2'])assert.ok(text.includes(phrase),phrase+text.slice(-350));
  assert.equal(text.split('두 쪽짜리 집').length-1,1);
  assert.ok(text.includes('CLOSED:-1,0'));
- for(const marker of ['FULL:-1,0','CANCEL:0','TODAY:1,50','ENDROOM:3','[508] 마오와 릴리 · 지도에 없는 방','[508] 마오와 릴리 · 첫 손님','면접 보러 왔네','넌 내가 찾았잖아'])assert.equal(text.split(marker).length-1,1,marker+text.slice(-250));
+ assert.deepEqual(text.match(/ROOMCHECK:\d+|ROUTE:ENDING|ROUTE:CONTINUE:\d/g),['ROOMCHECK:555','ROUTE:CONTINUE:1','ROOMCHECK:777','ROUTE:ENDING']);
+ assert.ok(text.includes('RETREAT:6,95,1'),text.slice(-300));
+ for(const marker of ['FULL:-1,0','CANCEL:0','TODAY:1,50','PENDING:4','GUIDE:6','ENDROOM:7','LEGACY:3','내일 첫 손님','적에게도 보이는 길','누가 베껴 갔어','장갑을 뒤집었다','초소가 무너진 날','첫 싸움에서 쓰러진','[508] 마오와 릴리 · 지도에 없는 방','[508] 마오와 릴리 · 첫 손님','면접 보러 왔네','넌 내가 찾았잖아'])assert.equal(text.split(marker).length-1,1,marker+text.slice(-250));
 });
