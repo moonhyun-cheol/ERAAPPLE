@@ -89,11 +89,6 @@ ELSE
 				PRINTL 초소 보고 | 떨어지는함정 재고 없음. 배치해도 작동하지 않습니다.
 		ENDIF
 		WAIT
-		;용사 LVUP
-		IF (FLAG:5 & 2) && (FLAG:60 < CFLAG:0:9)
-			FLAG:60 += 1
-			PRINTFORMW 용사들의 수준이 높아져 마왕성으로 들어오는 용사들이 최소 {FLAG:60} 레벨이 되었다.
-		ENDIF
 	ELSE
 		PRINTL 
 		PRINTL 마왕에 대한 공포 때문인지, 용사는 나타나지 않았다
@@ -132,6 +127,8 @@ CFLAG:A:510 = LOCAL:0
 CFLAG:A:511 = LOCAL:1
 
 ;初期座標設定終わり
+SIF ARG:0 == 0
+	CALL WAR_RAID, A
 
 IF GETBIT(FLAG:8, 1)
 	PRINTL

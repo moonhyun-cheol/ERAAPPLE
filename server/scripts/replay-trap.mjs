@@ -46,12 +46,18 @@ try {
     if (e.type === 'wait') { report.waits++; input = ''; continue; }
     if (!['input', 'tinput'].includes(e.type)) continue;
     if (step >= 2) {
-      if (screen.includes('[0] 아무것도 안 한다') && screen.includes('징계를 하시겠습니까')) {
+      if ((screen.includes('[0] 아무것도 안 한다') && screen.includes('징계를 하시겠습니까')) ||
+          (screen.includes('[0] 아무것도 안한다') && screen.includes('포상을 주세요'))) {
         input = '0';
         screen = '';
         continue;
       }
-      const morning = screen.match(/심연 연대기 · (아침 탐사 보고|재건 회의|성문 보고|국경 보고|천계의 답신|아침 청원|심층의 손님)/);
+      if (screen.includes('귀환시키겠습니까?') && screen.includes('[1] - 아니오')) {
+        input = '1';
+        screen = '';
+        continue;
+      }
+      const morning = screen.match(/심연 연대기 · (아침 탐사 보고|재건 회의|성문 보고|국경 보고|천계의 답신|아침 청원|심층의 손님|영지에서 생긴 일)/);
       if (morning) {
         input = screen.includes('[1]') ? '1' : '2';
         report.story.push([read('DAY', 0) + 1, morning[1], input]);

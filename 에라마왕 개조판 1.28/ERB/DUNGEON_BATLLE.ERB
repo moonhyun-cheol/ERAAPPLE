@@ -1,6 +1,7 @@
 ﻿
 ;--------------------------------------------------
 @DUNGEON_PARTY_BATTLE, ARG:0
+#DIM ESCAPE_ROLL
 #DIM MONID
 #DIM TURN
 #DIM ATK_TURN
@@ -155,10 +156,11 @@ FOR TURN, 0, 99
 		ENDIF
 		
 	ELSEIF TURN > 5
-		LOCAL = CFLAG:0:9 + RAND:10 + 1
+		ESCAPE_ROLL = RAND:10 + 1
+		LOCAL = HERO_DUNGEON_BONUS(ARG:0) + ESCAPE_ROLL
 		IF FLAG:5 & 32 || CFLAG:(ARG:0):700 
 			PRINTFORML %조사선택(SAVESTR:(ARG:0), "는")% 도망쳤다………
-			PRINTFORML 당신과 용사들은 {LOCAL}에서 경험치를 얻었다.
+			PRINTFORML 마왕은 {CFLAG:0:9 + ESCAPE_ROLL}, 용사는 {LOCAL}의 경험치를 얻었다.
 		ENDIF
 		;勇者パーティーの疲労
 		BASE:(ARG:0):1 -= RAND:30
@@ -166,14 +168,14 @@ FOR TURN, 0, 99
 		ATKER = CFLAG:(ARG:0):531
 		IF ATKER > 0
 			BASE:ATKER:1 -= RAND:30
-			EXP:ATKER:80 += LOCAL
+			EXP:ATKER:80 += HERO_DUNGEON_BONUS(ATKER) + ESCAPE_ROLL
 		ENDIF
 		ATKER = CFLAG:(ARG:0):532
 		IF ATKER > 0
 			BASE:ATKER:1 -= RAND:30
-			EXP:ATKER:80 += LOCAL
+			EXP:ATKER:80 += HERO_DUNGEON_BONUS(ATKER) + ESCAPE_ROLL
 		ENDIF
-		EXP:0:80 += LOCAL
+		EXP:0:80 += CFLAG:0:9 + ESCAPE_ROLL
 		;ランダムで逃走失敗する
 		IF RAND:3 == 0
 			PRINTFORML *도주 실패*
@@ -784,10 +786,7 @@ IF DEF <= 0
 		SIF FLAG:5 & 32 || CFLAG:(ARG:0):700 
 			PRINTFORML 용사의 공격에 의해 『%ITEMNAME:B%의 보스』(은)는 쓰러졌다………
 	ENDIF
-	GET_EXP = E:(C + 1) + CFLAG:0:9
-	;経験値計算
-	GET_EXP *= E:(C + 99)
-	GET_EXP *= 3
+	GET_EXP = MONSTER_KILL_EXP(ARG:0, E:(C + 1), E:(C + 99))
 	;死亡モンスター計算
 	FLAG:63 += E:(C + 99)
 	EXP:(ARG:0):80 += GET_EXP
@@ -834,11 +833,7 @@ ELSEIF (FLAG:5 & 32 && LOCAL:0 == 1) || CFLAG:(ARG:0):700
 ENDIF
 
 ;経験値取得
-GET_EXP = E:(C + 1) + CFLAG:0:9
-;モンスター死亡数倍する
-GET_EXP *= DEF
-;補正
-GET_EXP *= 3
+GET_EXP = MONSTER_KILL_EXP(ARG:0, E:(C + 1), DEF)
 EXP:(ARG:0):80 += GET_EXP
 CALL GET_EXP_BENKI_MENU(ARG:0,PLAY_TYPE)
 SIF LOCAL:0 == 0
@@ -1038,6 +1033,8 @@ SIF LOCAL:0 == 1
 ;MONNUM += CFLAG:0:9
 
 DMG = MONNUM * E:(MONID + 2)
+CALL WAR_ATTACK, ARG:0, DMG
+DMG = RESULT
 
 MONNAME = E:MONID
 ;攻撃による被害
@@ -1068,6 +1065,8 @@ IF DMG > 0
 		PRINTFORML 몬스터의 공격에 의해 용사는 {DMG}데미지를 받았다! 
 	;気力減
 	BASE:(ARG:0):1 -= DMG
+	SIF WAR_ORDER(ARG:0) == 3
+		BASE:(ARG:0):1 -= DMG / 2
 	RETURN 0
 ENDIF
 
@@ -1181,6 +1180,10 @@ IF BASE:(ARG:0):0 <= 0
 	RETURN 2
 ELSEIF BASE:(ARG:0):0 <= 300
 	PRINTFORML %조사선택(SAVESTR:(ARG:0), "는")% 생명의 위협을 느끼고 항복해 살려달라고 애걸했다.
+	CFLAG:(ARG:0):1 = 0
+	RETURN 2
+ELSEIF WAR_ORDER(ARG:0) == 1 && BASE:(ARG:0):1 * 100 <= MAXBASE:(ARG:0):1 * 15
+	PRINTFORML 생포 명령 · %NAME:(ARG:0)%의 퇴로를 막고 무기를 빼앗았다.
 	CFLAG:(ARG:0):1 = 0
 	RETURN 2
 ELSEIF BASE:(ARG:0):1 <= 0

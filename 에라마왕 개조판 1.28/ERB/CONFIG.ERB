@@ -294,7 +294,7 @@ $PAGE_TOP
 
 IF PAGE == 0
 	PRINTFORML [0] 용사 투항후 능욕　　　　　현재：\@ GETBIT(FLAG:5,0) ? 허가 # 금지 \@
-	PRINTFORML [1] 용사 강화 플래그　　　　　현재：\@ GETBIT(FLAG:5,1) ? 새로운 용사가 날짜에 비례하여 강화된다 # 용사의 수준이 유지된다 \@
+	PRINTFORML [1] 용사 강화 플래그　　　　　현재：\@ GETBIT(FLAG:5,1) ? 7일마다 보정 +1 (마왕 레벨까지) # 매주 추가 강화 없음 \@
 	PRINTFORML [2] 임신 출산 기능　　　　　　현재：\@ GETBIT(FLAG:5,2) ? ON # OFF \@
 	PRINTFORML [3] 용사 자동 처형 기능 　　　현재：\@ GETBIT(FLAG:5,3) ? ON # OFF \@
 		IF FLAG:900

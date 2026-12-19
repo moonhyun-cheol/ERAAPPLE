@@ -73,6 +73,7 @@ IF TIME == 1
 	CALL EVENT_NEXTDAY
 	
 	DAY:0 += 1
+	CALL WEEKLY_HERO_GROWTH
 	SIF FLAG:837 > 0
 		CALL ABYSS_ESTATE
 	
@@ -137,5 +138,10 @@ IF (FLAG:34 & 8)
 	REND
 ENDIF
 
-
-
+; 하루가 넘어갈 때 한 번 호출. 첫 7일이 끝난 뒤부터 신규 용사에게 적용.
+@WEEKLY_HERO_GROWTH
+IF DAY > 0 && DAY % 7 == 0 && GETBIT(FLAG:5,1) && FLAG:60 < CFLAG:0:9
+	FLAG:60 += 1
+	PRINTFORML 신규 용사 레벨 보정 +{FLAG:60} · 7일 경과 [777] 설정 1번
+ENDIF
+RETURN 0
