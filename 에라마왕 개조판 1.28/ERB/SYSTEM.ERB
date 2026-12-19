@@ -223,6 +223,10 @@ REPEAT CHARANUM
 	IF (CFLAG:A:1 == 2 || CFLAG:A:1 == 3) && FLAG:502 == 0
 		
 		LEADER = A
+		SIF CFLAG:A:1 == 2
+			FLAG:852 = 1
+		SIF CFLAG:A:1 == 3 && CFLAG:A:500 == 4 && CFLAG:A:533 > 0
+			FLAG:853 = 1
 		
 		CALL DUNGEON, LEADER
 		
@@ -637,6 +641,9 @@ SIF TIME == 0
 SIF TIME == 0 && FLAG:502 == 0
 	CALL BASE_DEFENSE, 1
 
+SIF TIME == 0 && FLAG:502 == 0 && FLAG:400 == 0
+	CALL ABYSS_MORNING
+
 ;前回の調教対象と前回の조수を戻す
 TARGET = FLAG:1
 ASSI = FLAG:2
@@ -808,9 +815,9 @@ GOTO INPUT_LOOP
 
 
 IF TIME == 0
-	PUTFORM {DAY+1}일째 오전 
+	PUTFORM %" "%| {DAY+1}일째 오전
 ELSE
-	PUTFORM {DAY+1}일째 오후 
+	PUTFORM %" "%| {DAY+1}일째 오후
 ENDIF
 
 SIF FLAG:1 >= 0
@@ -819,7 +826,7 @@ SIF FLAG:2 >= 0
 	ASSI = FLAG:2
 
 SIF TARGET >= 1
-	PUTFORM 전회:%SAVESTR:TARGET%조교
+	PUTFORM %" "%| 전회:%SAVESTR:TARGET%조교
 ;
 
 
@@ -830,6 +837,8 @@ PRINTFORML
 PRINTFORML 「마왕님, 제 목소리가 들리시면 벽을 두 번만 두드려 주시겠어요?」
 	RESETCOLOR
 PRINTFORML 손가락을 두 번 튕겼다. 봉인석이 갈라지고 그 너머에서 작은 비명이 났다.
+PRINTFORML 깨진 돌의 단면에 세 겹의 봉인이 보인다. 인간의 검자국, 엘프의 별문자, 드워프의 쐐기. 세 종족이 마지막으로 한자리에 섰던 날의 흔적이다.
+PRINTFORML 그 아래, 신들이 버린 어둠이 수백 년 만에 당신과 같은 박자로 숨을 쉰다.
 PRINTFORML 돌가루를 뒤집어쓴 음마가 소매로 눈썹을 닦았다. 한쪽만 닦고는 공손히 허리를 숙였다.
 	SETCOLOR 139,0,255
 PRINTFORML 「……살짝, 이라는 말을 빼먹었네요. 돌아오신 걸 환영합니다, 마왕님.」
@@ -847,6 +856,8 @@ IF RESULT == 1
 	PRINTFORML 수백년이나 지났다는 말에 당신은 고개를 끄덕였다.
 		SETCOLOR 139,0,255
 	PRINTFORML 「알겠습니다. 우선 마왕님이 봉인된 후에 마왕군은 마계로 철수하기로 결심했습니다.」
+	PRINTFORML 「남은 영주들은 미궁을 갈라 가졌고요. 어머니가 물려주신 열쇠가 아흔 개나 되는데, 맞는 문은 아직 세 개뿐이에요.」
+	PRINTFORML 「거점 513번에서 옛 미궁의 기록을 보실 수 있어요. 저도 못 읽은 곳이 많아서, 같이 가 주시면 좋겠어요.」
 	PRINTFORML 「모든 여신들의 축복을 받은 용사를 이길 마족은 없으니 피해를 조금이라도 줄이기 위한 결정이었죠.」
 	PRINTFORML 「하지만 마왕군이 마계로 철수하자, 여신들은 마계와 인간계의 연결점을 닫아버렸습니다.」
 	PRINTFORML 「이후에 틈을 이용해서 인간계로 마족들이 들어오는 방법을 찾아내었지만,」

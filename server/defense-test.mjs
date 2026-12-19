@@ -61,11 +61,35 @@ CALL BASE_DEFENSE, 1
 RESULT = 510
 CALL USERSHOP
 PRINTFORML REPORT:{FLAG:785},{FLAG:788},{FLAG:789},{ITEM:61},{MONEY};
+; Gas trap on the second party member used to abort in PARTY_FIND.
+A = 0
+CFLAG:A:1 = 2
+CFLAG:A:501 = 1
+CFLAG:A:503 = 0
+MAXBASE:A:0 = 100
+MAXBASE:A:1 = 100
+BASE:A:0 = 100
+BASE:A:1 = 100
+CFLAG:A:533 = 1
+CFLAG:1:531 = 2
+CFLAG:1:532 = A
+FLAG:300 = 64
+FLAG:310 = 0
+FLAG:320 = 0
+FLAG:5 = 32
+ITEM:64 = 2
+CFLAG:A:512 = 0
+CFLAG:A:513 = 0
+D:4 = 1
+CALL DUNGEON_TRAP
+PRINTFORML GAS_CHECK:{ITEM:64},{CFLAG:A:513};
 PRINTL FINISHED
 INPUT`));
 for (const engine of ['engine-legacy','engine']) test(engine+' summon and trap accounting',async()=>{
   const {compile}=await import(`../tools/web-engine-probe/dist/${engine}.mjs`);
-  const vm=compile(files), game=vm.start({getTime:()=>1700000000000,getFont:()=>false,getSavedata:()=>undefined,setSavedata:()=>{}});
+  const vm=compile(files);
+  vm.random.state=0x51ed;
+  const game=vm.start({getTime:()=>1700000000000,getFont:()=>false,getSavedata:()=>undefined,setSavedata:()=>{}});
   let text='', input=null;
   const answers=['5','5','0','5','1','5','509','0'];
   for(let i=0;i<500;i++){
@@ -80,6 +104,8 @@ for (const engine of ['engine-legacy','engine']) test(engine+' summon and trap a
   }
   await game.return();
   assert.ok(text.includes('FINISHED'),text);
+  assert.ok(text.includes('핑크빛 가스가 짙게 깔리기 시작했다'),text.slice(-500));
+  assert.match(text,/GAS_CHECK:(1,64|2,0)/);
   for(const line of ['침입 0명 · 요격 1명','이후 순변동 3체','8층 · 화살형함정 재고 소진','REPORT:13,7,-5,0,80'])
     assert.ok(text.includes(line),text.slice(-700));
   assert.equal(text.split('일반 던전 · 함정 창고').length-1,5);

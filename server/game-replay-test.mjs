@@ -225,6 +225,16 @@ test('S1 replay: session core matches a direct vm loop on the real game (output 
       assert.deepEqual(sb.keys, sa.keys, 'same save keys written');
       assert.equal(sb.hash, sa.hash, 'save stores are hash-identical');
 
+      const rawAutosave = JSON.parse(new Map(await storeA.entries()).get('save99.sav'));
+      assert.match(rawAutosave.data.comment, /\d{2}:\d{2}:\d{2} \| 1일째 (오전|오후)/);
+      rawAutosave.data.comment = '2026/12/19 08:11:4827일째 오후전회:이전 행동';
+      const legacySave = JSON.stringify(rawAutosave);
+      await storeA.set('save03.sav', legacySave);
+      const displayedSave = JSON.parse(await storeA.get('save03.sav'));
+      assert.equal(displayedSave.data.comment, '2026/12/19 08:11:48 | 27일째 오후 | 전회:이전 행동');
+      assert.deepEqual(displayedSave.data.variables, rawAutosave.data.variables);
+      assert.equal(new Map(await storeA.entries()).get('save03.sav'), legacySave);
+
       console.log(JSON.stringify({
         files: files.size, counts, totalSourceBytes: totalBytes,
         events: A.events.length, ended: A.ended, inputs: A.inputs.length, reachedShop: A.reachedShop,

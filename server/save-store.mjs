@@ -16,6 +16,23 @@ import path from 'node:path';
 const SUFFIX = '.json';
 const encodeKey = key => encodeURIComponent(String(key));
 const decodeKey = name => decodeURIComponent(name.slice(0, -SUFFIX.length));
+const joinedSaveComment = /^(\d{4}\/\d{2}\/\d{2} \d{2}:\d{2}:\d{2})(\d+일째\s+(?:오전|오후))\s*(전회:|$)/;
+
+function formatLegacySaveComment(key, value) {
+  if (!/^save\d+\.sav$/.test(key)) return value;
+  const serialized = typeof value === 'string';
+  let save = value;
+  if (serialized) {
+    try { save = JSON.parse(value); }
+    catch { return value; } // Let the engine report an invalid save as before.
+  }
+  const comment = save?.data?.comment;
+  if (typeof comment !== 'string' || !joinedSaveComment.test(comment)) return value;
+
+  save.data.comment = comment.replace(joinedSaveComment, (_match, timestamp, gameDay, previous) =>
+    previous ? `${timestamp} | ${gameDay} | ${previous}` : `${timestamp} | ${gameDay}`);
+  return serialized ? JSON.stringify(save) : save;
+}
 
 export function createSaveStore(dir) {
   if (!dir) throw new Error('createSaveStore requires a directory');
@@ -32,7 +49,8 @@ export function createSaveStore(dir) {
     async get(key) {
       await ensure();
       try {
-        return JSON.parse(await readFile(fileFor(key), 'utf8'));
+        const value = JSON.parse(await readFile(fileFor(key), 'utf8'));
+        return formatLegacySaveComment(key, value);
       } catch (error) {
         if (error.code === 'ENOENT') return undefined; // absent key => undefined, like IndexedDB get
         throw error;

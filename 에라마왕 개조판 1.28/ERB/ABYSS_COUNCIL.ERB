@@ -1,0 +1,589 @@
+; 840~842 각 장 선택, 843 다음 장 개방일, 844 완료 사건, 845 첫 선택 사건
+; 846 보류 사건(1부터), 847 다음 사건일, 848~850 추가 정산 금액·고블린·화살함정
+; 851 자동 사건을 제시한 날짜+1, 852 침입 경험, 853 잠입 경험
+; 854~855 직전 보고 때의 영토 침공도 합계와 쿠델리아 회귀 횟수
+@ABYSS_MORNING
+SIF FLAG:851 == DAY + 1
+	RETURN 0
+SIF FLAG:837 == 0 && FLAG:833 == 0 && FLAG:798 == 0 && FLAG:852 == 0 && FLAG:82 == 0 && FLAG:797 < 3 && DAY < 3
+	RETURN 0
+FLAG:851 = DAY + 1
+CALL DEPTH_DAWN
+; 원정이나 회귀로 실제 단서가 들어오면 예정일을 앞당긴다.
+LOCAL = FLAG:81 + FLAG:86 + FLAG:88 + FLAG:90
+IF FLAG:840 && FLAG:841 == 0 && DAY < FLAG:843 && LOCAL > FLAG:854
+	PRINTL 원정대가 수레 바퀴에 찍힌 왕실 문장을 발견했다. 예정보다 먼저 국경에서 연락이 왔다.
+	FLAG:843 = DAY
+ENDIF
+IF FLAG:841 && FLAG:842 == 0 && DAY < FLAG:843 && FLAG:800 > FLAG:855
+	PRINTL 쿠델리아가 돌아온 순간 어제 비어 있던 사망 증서에 날짜가 떠올랐다.
+	FLAG:843 = DAY
+ENDIF
+IF FLAG:837 == 0
+	IF FLAG:833 == 15
+		PRINTL 심연 연대기 · 재건 회의
+		CALL ABYSS_GATE
+	ELSEIF DAY >= FLAG:834
+		PRINTL 심연 연대기 · 아침 탐사 보고
+		IF FLAG:833 == 0
+			PRINTL 어젯밤 누군가의 욕망이 초소 밑을 적셨다. 봉인석이 살처럼 부드러워진 틈에 음마가 손을 넣어 옛 도면을 꺼냈다.
+			PRINTL 「부끄러워 마세요. 폐하가 주무실 때도 지상에선 별짓을 다 하거든요. 그게 전부 여기로 스며들어요.」
+			PRINTL 「네 곳의 인영이 필요해요. 계약 두 건이면 회랑을, 직영 두 곳이면 성채를 열 수 있어요.」
+		ENDIF
+		CALL ABYSS_RUIN
+	ENDIF
+	RETURN 0
+ENDIF
+; 미결 청원이 있어도 본편은 진행한다. 큰 사건은 같은 아침에 겹치지 않는다.
+IF FLAG:840 == 0 && (FLAG:82 || FLAG:852 || FLAG:798 || FLAG:844 || FLAG:81 > 0)
+	PRINTL 심연 연대기 · 성문 보고
+	CALL ABYSS_TAX
+ELSEIF FLAG:840 && FLAG:841 == 0 && DAY >= FLAG:843 && (FLAG:853 || FLAG:794 || FLAG:844 || FLAG:82 || LOCAL > FLAG:854)
+	PRINTL 심연 연대기 · 국경 보고
+	CALL ABYSS_CHAIR
+ELSEIF FLAG:841 && FLAG:842 == 0 && DAY >= FLAG:843 && (FLAG:800 || FLAG:797 >= 3 || FLAG:831 || FLAG:844 || FLAG:806)
+	PRINTL 심연 연대기 · 천계의 답신
+	CALL ABYSS_WITNESS
+ELSEIF FLAG:840 && FLAG:1151 < 50 && (FLAG:1152 || FLAG:844 == 4095 || (FLAG:844 && DAY % 3 != 0))
+	CALL DEPTH_VISIT
+ELSEIF DAY >= FLAG:847 && FLAG:844 != 4095
+	PRINTL 심연 연대기 · 아침 청원
+	CALL ABYSS_PETITION
+ENDIF
+RETURN 0
+
+@ABYSS_NOTICE
+IF FLAG:840 == 0
+	PRINTL [514] 2장 · 세금 받으러 온 용사
+ELSEIF FLAG:842 > 0
+	PRINTL [514] 심연 연대기 · 후일담과 영지 사건
+ELSEIF DAY < FLAG:843
+	PRINTFORML [514] 영지 사건 · 다음 장 {FLAG:843 + 1}일째
+ELSEIF FLAG:841 == 0
+	PRINTL [514] 3장 · 의자 하나가 더 필요한 밤
+ELSE
+	PRINTL [514] 4장 · 두 번 죽은 증인
+ENDIF
+RETURN 0
+
+@ABYSS_COUNCIL
+$COUNCIL
+DRAWLINE
+CALL ABYSS_NOTICE
+PRINTL [4] 심층 영지 · 세력과 시련
+IF FLAG:842
+	PRINTL [1] 후일담을 다시 읽는다
+ELSEIF DAY >= FLAG:843
+	PRINTL [1] 본편을 진행한다
+ENDIF
+IF FLAG:844 == 4095
+	PRINTL 열두 사건을 모두 해결했다.
+ELSEIF DAY < FLAG:847
+	PRINTL 내일 새 청원이 도착한다.
+ELSEIF FLAG:846
+	PRINTL [2] 미뤄 둔 청원으로 돌아간다
+ELSE
+	PRINTL [2] 무작위 영지 사건 · 하루 한 건
+ENDIF
+PRINTL [3] 결정 기록과 결산   [0] 거점
+INPUT
+SIF RESULT == 0
+	RETURN 0
+IF RESULT == 1 && DAY >= FLAG:843
+	IF FLAG:840 == 0
+		CALL ABYSS_TAX
+	ELSEIF FLAG:841 == 0
+		CALL ABYSS_CHAIR
+	ELSEIF FLAG:842 == 0
+		CALL ABYSS_WITNESS
+	ELSE
+		CALL ABYSS_EPILOGUE
+	ENDIF
+ELSEIF RESULT == 2 && FLAG:844 != 4095 && DAY >= FLAG:847
+	CALL ABYSS_PETITION
+ELSEIF RESULT == 3
+	CALL ABYSS_REPORT
+ELSEIF RESULT == 4
+	CALL DEPTH_REPORT
+ENDIF
+GOTO COUNCIL
+
+@ABYSS_DECIDE
+$ANSWER
+PRINTL [0] 보류
+INPUT
+SIF RESULT < 0 || RESULT > 2
+	GOTO ANSWER
+RETURN RESULT
+
+@ABYSS_TAX
+PRINTL 2장 · 세금 받으러 온 용사
+PRINTL 옛 제국은 마석 한 알마다 그것을 낳은 욕망의 이름을 새겼다. 인간들은 그 글씨를 긁어내고 금화로 바꾸는 법부터 배웠다.
+PRINTL 「마왕님, 용사가 찾아왔는데요. 마왕님께 받아 낼 게 있다면서……」
+PRINTL 「내 목이냐?」 「유흥세래요.」
+PRINTL 당신은 침대에서 일어났다. 수백 년 전에 봉인한 놈들이 그동안 이자까지 붙여 놨을까 봐서였다.
+PRINTL 알현실에 무릎을 꿇은 용사의 칼집에는 깃펜이 꽂혀 있었다. 음마가 갑옷에 묻은 연지를 엄지로 문질러 보더니 고개를 갸웃거렸다.
+PRINTL 「이 색은 어제 저희 가게에서 새로 들인 건데…… 손님, 설마 경비로 처리하시게요?」
+IF FLAG:82
+	PRINTL 「……외상값부터 갚겠습니다. 저 수레에 왕국이 제게 떼먹은 석 달 치 급료가 있으니까요.」
+ELSE
+	PRINTL 「저도 먹고살아야죠! 왕실에 한 번, 지하 영주한테 한 번 뜯기고 나니 하룻밤 즐길 돈도…… 아.」
+ENDIF
+PRINTL 수레를 덮은 천을 들추자 검은 마석이 뜨겁게 달아올랐다. 용사가 부끄러워할수록 돌에 새겨진 당신의 옛 문장이 또렷해졌다.
+PRINTL 「내 것을 훔쳐다 내게 세금을 걷겠다? 제법 마족다운 발상이구나.」
+IF GETBIT(FLAG:836,2)
+	PRINTL 계약한 길잡이가 그의 장화를 가리켰다. 광왕군 요새의 마구간에서만 쓰는 푸른 짚이 묻어 있다.
+ELSE
+	PRINTL 순찰대가 수레 바닥을 걷어냈다. 봉인석에서 잘라 낸 마석마다 광왕군의 병참 번호가 찍혀 있다.
+ENDIF
+IF GETBIT(FLAG:845,0)
+	PRINTL 생환자에게서 산 도면을 펼치자 용사가 경례했다. 「거기 그려진 막사에서 제가 근무했습니다.」
+	PRINTL 도면에 검문소가 표시돼 있어 다음 장까지 하루가 단축된다.
+ENDIF
+PRINTL [1] 마석을 압류해 급료를 주고 공방에 남긴다 · 매 결산 화살함정 3개
+PRINTL [2] 수레를 추적해 요새 뒷길에 세관을 둔다 · 매 결산 350G
+CALL ABYSS_DECIDE
+SIF RESULT == 0
+	RETURN 0
+FLAG:840 = RESULT
+FLAG:854 = FLAG:81 + FLAG:86 + FLAG:88 + FLAG:90
+IF FLAG:840 == 1
+	FLAG:850 += 3
+	PRINTL 용사는 첫 급료로 새 칼집을 샀다. 이번에도 안에 든 것은 펜이었다. 공방의 첫 급료 장부가 그의 손에서 시작됐다.
+ELSE
+	FLAG:848 += 350
+	PRINTL 수레가 멈춘 곳에는 요새에서 빠져나오는 사람들이 줄을 서 있었다. 모두 같은 이름으로 통행료를 냈다. ‘릴리’.
+ENDIF
+FLAG:843 = DAY + 3
+SIF GETBIT(FLAG:845,0)
+	FLAG:843 -= 1
+PRINTFORMW {FLAG:843 + 1}일째 마지막 수레가 돌아온다. 그동안 접수한 청원도 조사에 반영된다.
+RETURN 0
+
+@ABYSS_CHAIR
+#DIM MAO_ID
+#DIM LILY_ID
+MAO_ID = GETCHARA(17)
+LILY_ID = GETCHARA(24)
+PRINTL 3장 · 의자 하나가 더 필요한 밤
+SIF FLAG:1106 == 2
+	PRINTL 야시장의 베일 쓴 공주가 보증금을 보내왔다. 「도망친 첫날 밤, 잘 곳을 구하는 게 어떤 기분인지 제가 좀 알거든요.」
+SIF FLAG:1104 == 1
+	PRINTL 검은 기사가 문지기의 창을 눌렀다. 「제 갑옷 안쪽에도 파문장이 있습니다. 먼저 이야기를 들어 보시지요.」
+IF FLAG:840 == 1
+	PRINTL 급료 장부에서 한 줄만 잉크가 번졌다. 돈을 받으러 온 탈영병이 지워 달라고 손가락에 침을 묻힌 탓이었다.
+ELSE
+	PRINTL 세관의 마지막 수레에서 탈영병 한 명이 내렸다. 「릴리는 이름이 아니라 문을 열어 달라는 암호였습니다.」
+ENDIF
+IF MAO_ID >= 0 && LILY_ID >= 0 && CFLAG:MAO_ID:1 == 0 && CFLAG:LILY_ID:1 == 0
+	PRINTL 마오가 당신의 팔걸이에 걸터앉았다. 릴리는 익숙한 손놀림으로 동생의 옷자락을 잡아당겼다.
+	PRINTL 「마오. 부탁부터 해.」 「치…… 마왕님한테 제일 잘 먹히는 방법인데.」
+	PRINTL 「저 사람, 우리 쪽 애들이 도망칠 때 못 본 척해 줬어. 오늘 하룻밤만 여기서 재워 주면 안 돼?」
+	PRINTL 당신이 대답하기도 전에 릴리가 의자를 하나 더 끌어왔다. 그러곤 탈영병이 가져온 지도에서 피난로를 말끔히 지웠다.
+	IF FLAG:794 > 0
+		PRINTL 두 자매가 지도에 그렸던 작은 네모가 마침내 세 사람을 품었다.
+	ENDIF
+ELSEIF MAO_ID >= 0 && CFLAG:MAO_ID:1 == 3 && CFLAG:MAO_ID:500 == 4
+	PRINTL 잠입 중인 마오가 보낸 쪽지에 낯익은 입술 자국이 찍혀 있었다. 그 밑엔 조그맣게 ‘여기까지는 검열하는 녀석 보여 주려고’라고 쓰여 있다.
+	PRINTL 종이를 불에 비추자 뒷면에 글씨가 떠올랐다. 「마왕님. 저 사람, 내가 자는 척할 때 내 뿔을 보고도 이불을 덮어 줬어. 이번엔 내 차례야. 부탁해.」
+ELSE
+	PRINTL 음마가 당직실에 접이식 의자를 폈다. 「마오와 릴리 앞으로 온 편지예요. 답을 기다리다가는 이 사람부터 얼어 죽겠어요.」
+ENDIF
+IF GETBIT(FLAG:845,4)
+	PRINTL 초소의 옛 근무표와 대조하자 탈영병의 어머니도 이곳에서 야간 근무를 섰다는 사실이 드러났다.
+	PRINTL 어머니의 군번으로 기록을 찾으면 천계의 답장이 하루 빨라진다.
+ENDIF
+SIF GETBIT(FLAG:845,9)
+	PRINTL 붉은 분필을 따라 피난민들이 찾아왔다. 그들이 탈영병을 알아보고 병사들이 버린 들것을 들고 돌아온 사람이었다고 증언했다.
+PRINTL [1] 탈영병을 보호하고 구출대와 교섭한다 · 결산마다 고블린 호위 3체
+PRINTL [2] 본인의 뜻대로 귀환을 돕고 운송로를 알아낸다 · 결산마다 화살함정 4개
+CALL ABYSS_DECIDE
+SIF RESULT == 0
+	RETURN 0
+FLAG:841 = RESULT
+FLAG:855 = FLAG:800
+IF FLAG:841 == 1
+	FLAG:849 += 3
+	PRINTL 구출대장이 투구를 벗었다. 「동생이 남겠다면 저희도 이 문까지는 호위하겠습니다.」 그가 내민 호적엔 이미 동생의 사망일이 적혀 있었다.
+ELSE
+	FLAG:850 += 4
+	PRINTL 드워프가 운송로에서 빈 관을 찾아냈다. 뚜껑에는 방금 떠난 사람의 이름과 내일 날짜가 새겨져 있었다.
+ENDIF
+FLAG:843 = DAY + 2
+SIF GETBIT(FLAG:845,4)
+	FLAG:843 -= 1
+PRINTFORMW 천계에 사망 기록의 원본을 청구했다. {FLAG:843 + 1}일째부터 대조할 수 있다.
+RETURN 0
+
+@ABYSS_WITNESS
+PRINTL 4장 · 두 번 죽은 증인
+SIF FLAG:1115 == 2
+	PRINTL 리치가 내준 침실 열쇠가 저절로 돌았다. 잠긴 문 안쪽에서 오래전에 잊은 여자의 향이 흘러왔다.
+PRINTL 새벽녘, 누군가 당신의 목에 차디찬 칼날을 댔다.
+PRINTL 「……이번엔 네가 눈을 뜨기 전에 끝낼 생각이었는데.」
+PRINTL 당신이 손을 뻗자 검도, 검을 쥔 손도 안개처럼 흩어졌다. 베개 옆에 앉은 몽마가 제 목을 어루만지며 가쁜 숨을 내쉬었다.
+PRINTL 「방금, 누구 꿈을 꾸신 거예요? 전 마왕님께서 부르신 줄 알고 들어갔다가…… 하아, 정말 죽는 줄 알았잖아요.」
+IF FLAG:841 == 1
+	PRINTL 보호 중인 탈영병이 제 사망 증서에 지장을 찍었다. 천계의 저울 양쪽이 동시에 내려앉았다.
+ELSE
+	PRINTL 귀환길의 역참마다 찍힌 도장을 관 뚜껑에 대자, 봉인 속에서 두 번째 사망 증서가 떨어졌다.
+ENDIF
+IF GETBIT(FLAG:836,3)
+	PRINTL 몽마가 보관한 밤을 한 번 더 틀었다. 같은 사람이 같은 문을 두 번 통과했다. 두 번째만 왼손에 붕대를 감고 있었다.
+ELSE
+	PRINTL 봉인고에서 원본 두 장을 겹쳤다. 한 장에 난 칼자국이 다른 장에서는 이미 꿰매져 있었다.
+ENDIF
+IF FLAG:806 >= 2
+	PRINTL 광왕이 쓰러지고도 왕실의 인장은 혼자서 사망 증서를 찍고 있었다. 마지막 명령이 아직 살아 있었다.
+ELSEIF FLAG:800 > 0
+	PRINTL 쿠델리아가 돌아올 때마다 같은 날짜가 하나씩 늘었다. 마지막 장을 펼치자 꿈속의 목소리가 다시 들렸다.
+	PRINTL 「네 함정도, 부하들의 버릇도 다 기억해. 그런데…… 왜 네가 눈을 뜰 때까지 기다리는지는 모르겠어.」
+	PRINTL 「이번에는 날 죽이러 온 게 아니겠지.」 당신이 손가락으로 짚은 곳에 그녀의 글씨가 있었다. ‘내가 돌아올 때마다 이 사람까지 죽이지 마십시오. 폐하.’
+ELSE
+	PRINTL 서명은 쿠델리아. 아직 이 성에서 겪은 적 없는 전투가 증언에 적혀 있다. 음마는 날짜 옆에 ‘미확인’이라고 썼다.
+ENDIF
+IF GETBIT(FLAG:845,1)
+	PRINTL 외상으로 받은 귀족의 기억 속에서 광왕의 서기관이 두 장 모두에 인장을 찍었다. 증인석에 앉은 귀족이 고개를 끄덕였다.
+ENDIF
+SIF GETBIT(FLAG:845,8)
+	PRINTL 유령 서기가 글씨를 따라 쓰다 멈췄다. 「두 서명 사이에 제 장례식이 있었어요. 같은 날일 수 없습니다.」
+SIF GETBIT(FLAG:845,11)
+	PRINTL 천계의 수령증을 대자 두 날짜가 각기 다른 종소리에 반응했다. 기록관이 직접 증거에 서명했다.
+IF FLAG:806 == 0 && GETBIT(FLAG:845,1)
+	PRINTL [1] 귀족의 증언과 함께 공개한다 · 결산 호위 5체, 광왕 관심 +1
+ELSEIF FLAG:806 == 0
+	PRINTL [1] 명부를 공개해 피난로를 연다 · 결산 호위 5체, 광왕 관심 +2
+ELSE
+	PRINTL [1] 명부를 공개해 피난로를 연다 · 결산 호위 5체
+ENDIF
+PRINTL [2] 증언을 숨기고 비밀 통행증을 발행한다 · 결산 500G
+CALL ABYSS_DECIDE
+SIF RESULT == 0
+	RETURN 0
+FLAG:842 = RESULT
+IF FLAG:842 == 1
+	FLAG:849 += 5
+	SIF FLAG:806 == 0
+		FLAG:803 += 2 - GETBIT(FLAG:845,1)
+ELSE
+	FLAG:848 += 500
+ENDIF
+CALL ABYSS_EPILOGUE
+RETURN 0
+
+@ABYSS_EPILOGUE
+SIF GETBIT(FLAG:845,10)
+	PRINTL 야간 급식소 벽에 사람들이 살아 돌아온 날을 적기 시작했다. 이제는 빈자리가 없어 천장까지 글씨가 올라갔다.
+IF FLAG:842 == 1
+	IF FLAG:841 == 1
+		PRINTL 후일담 · 세 번째 의자
+		PRINTL 성문에 죽은 사람들의 이름을 붙였다. 저녁이면 그들이 직접 찾아와 제 이름을 지웠다. 탈영병은 오늘도 의자를 하나 더 빌리러 간다.
+	ELSE
+		PRINTL 후일담 · 빈 관의 행렬
+		PRINTL 드워프들은 관에 바퀴를 달았다. 국경을 넘자마자 뚜껑이 열리고 한 사람씩 제 발로 내려왔다.
+	ENDIF
+ELSEIF FLAG:841 == 1
+	PRINTL 후일담 · 이름 없는 여관
+	PRINTL 하룻밤에 금화 한 닢. 따뜻한 목욕물과 깨끗한 시트, 그리고 아침까지 아무도 이름을 묻지 않을 권리가 딸려 온다.
+	PRINTL 「마왕님도 방 하나 잡아 드릴까요?」 「내 이름을 모르는 녀석이 여기 있기는 하냐?」 「어머, 손님. 저희 어디서 만난 적 있나요?」
+ELSE
+	PRINTL 후일담 · 왕의 뒷문
+	PRINTL 가장 먼저 비밀 통행증을 산 사람은 천계의 사망 기록관이었다. 날개를 접고 향수까지 바꿔 왔건만 음마는 대번에 그를 알아봤다.
+	PRINTL 「늘 쓰시던 방으로요?」 기록관이 새빨개진 얼굴로 금화 한 닢을 더 밀었다. 그날부터 천계의 공문은 하루 일찍 당신의 침실에 도착한다.
+ENDIF
+IF FLAG:840 == 1
+	PRINTW 공방의 급료 장부 맨 뒤에 새 직책이 생겼다. ‘살아 돌아온 자의 증인’. 첫 서명은 칼집에 펜을 꽂은 용사의 것이었다.
+ELSE
+	PRINTW 세관의 통행증에서 ‘릴리’라는 암호를 지웠다. 이제 그 이름을 불러도 문 대신 누군가가 대답할 수 있도록.
+ENDIF
+RETURN 0
+
+@ABYSS_DIVIDEND
+CALL DEPTH_INCOME
+SIF FLAG:848 + FLAG:849 + FLAG:850 == 0
+	RETURN 0
+MONEY += FLAG:848
+ITEM:101 += FLAG:849
+LOCAL = MIN(FLAG:850, MAX(0, 99 - ITEM:61))
+ITEM:61 += LOCAL
+PRINTFORML 영지 추가 결산 · {FLAG:848}G / 고블린 {FLAG:849}체 / 화살함정 {LOCAL}개
+RETURN 0
+
+@ABYSS_PETITION
+#DIM CASE_ID
+#DIM OFFER
+IF FLAG:846 == 0
+	LOCAL = 0
+	FOR CASE_ID, 0, 12
+		SIF GETBIT(FLAG:844,CASE_ID)
+			CONTINUE
+		SIF CASE_ID >= 8 && FLAG:840 == 0
+			CONTINUE
+		SIF CASE_ID >= 10 && FLAG:841 == 0
+			CONTINUE
+		LOCAL += 1
+		SIF RAND:LOCAL == 0
+			FLAG:846 = CASE_ID + 1
+	NEXT
+ENDIF
+IF FLAG:846 == 0
+	PRINTW 다음 장의 소식이 도착하면 새 청원이 열린다.
+	RETURN 0
+ENDIF
+CASE_ID = FLAG:846 - 1
+CALL DEPTH_PETITION_ECHO, CASE_ID
+SELECTCASE CASE_ID
+	CASE 0
+		PRINTL 생환자의 도면
+		PRINTL 어젯밤 알몸으로 도망쳤다던 용사가 제 발로 돌아왔다. 소문은 꽤 과장되어 있었다. 장화 한 짝은 멀쩡히 신고 있었으니.
+		PRINTL 「그 꼴로 또 들어온 건가?」 「옷값은 벌어야죠.」 용사가 말아 쥐고 있던 1층 지도를 펼쳤다.
+		IF FLAG:300 == FLAG:310 && FLAG:300 >= 60
+			PRINTL 첫 두 함정이 같다는 대목에 경비병이 입을 다물었다. 도면은 진짜다.
+		ENDIF
+		SIF FLAG:840 == 0
+			PRINTL 도면을 얻으면 2장의 수레를 하루 빨리 찾는다.
+		PRINTL [1] 도면을 사들여 해체법을 배운다 · 300G 지불, 결산 화살함정 +2
+		PRINTL [2] 미끼 지도를 팔아넘긴다 · 즉시 700G
+	CASE 1
+		PRINTL 기억을 맡긴 귀족
+		IF FLAG:837 == 1
+			PRINTL 회랑 단골이 제 얼굴을 기억하는 사람을 모두 내보내 달라고 했다. 마지막에 남은 건 거울이었다.
+		ELSE
+			PRINTL 성채의 면회실에 귀족이 찾아왔다. 몽마가 유리병 속에 그의 어젯밤을 담아 왔다.
+		ENDIF
+		PRINTL 「어젯밤엔 가면을 벗는 데 금화 열 닢을 더 내셨잖아요.」 「벗고 보니 내일 아침에 왕실 회의에서 또 볼 얼굴이었단 말이오!」
+		PRINTL 귀족이 두 손으로 얼굴을 덮었다. 「돈 대신 그 서기관의 얼굴을 드리면 안 되겠소? 부디…… 목소리도 같이.」
+		SIF FLAG:842 == 0 && FLAG:806 == 0
+			PRINTL 증인을 확보하면 4장에서 명부 공개 시 광왕의 관심 증가가 줄어든다.
+		PRINTL [1] 기억을 받아 증언을 판다 · 결산 +120G
+		PRINTL [2] 현금으로 받는다 · 즉시 900G
+	CASE 2
+		PRINTL 종이 울리지 않는 교대
+		IF GETBIT(FLAG:836,1)
+			PRINTL 공방의 두 주인이 처음으로 같은 의견을 냈다. 녹여 버린 종이 어젯밤 다시 울렸다.
+		ELSE
+			PRINTL 드워프가 종에 난 실금을 짚었다. 「아래에서 누군가 같은 박자로 두드리는군.」
+		ENDIF
+		PRINTL 「이번에도 내 침실 탓이라고 하겠느냐?」 반장이 고개를 저었다. 「마왕님은 저렇게 박자가 일정하시질…… 아, 땅 좀 파고 오겠습니다.」
+		PRINTL [1] 갱도를 열어 광부를 맞는다 · 고블린 2체 파견, 결산 고블린 +2
+		PRINTL [2] 갱도를 메워 방벽을 세운다 · 결산 화살함정 +1
+	CASE 3
+		PRINTL 우물 속의 별
+		PRINTL 수문지기가 밤하늘을 양동이에 담아 왔다. 「별이 세 개 더 많아요. 제국의 연회장이 물밑에서 다시 불을 켰군요.」
+		PRINTL 물 위로 하얀 손 하나가 뻗어 나왔다. 당신의 손가락에 반지를 끼워 놓고는 손바닥을 간질이며 사라졌다.
+		PRINTL 「……초대장이다.」 「마왕님, 그럼 전 왜 발목에 채워 줬을까요?」
+		IF FLAG:831 == 1 || FLAG:831 == 4
+			PRINTL 전후 회의의 공동 점검 문서 덕에 숲의 경비가 먼저 사다리를 내려줬다.
+		ENDIF
+		PRINTL [1] 엘프와 야간 수로를 개통한다 · 결산 +150G
+		PRINTL [2] 잠수 경비대를 고용한다 · 즉시 고블린 8체 합류
+	CASE 4
+		PRINTL 어머니의 야간 근무표
+		IF FLAG:797 >= 3
+			PRINTL 당직일지의 답신 시각 옆에 음마의 어머니가 내일 날짜로 교대를 신청했다.
+		ELSE
+			PRINTL 음마가 낡은 황동 명찰을 손에 꼭 쥐고 있다. 「저보다 먼저 이 자리를 지키던 분이세요.」
+		ENDIF
+		PRINTL 「어머니가 그러셨어요. 마왕님이 깨어나시면 꼬리 끝까지 단정히 하고, 아주 요염하게 웃어 드리라고.」
+		PRINTL 웃어 보이려던 음마가 고개를 숙였다. 당신은 말없이 그녀의 꼬리에 묻은 인주를 닦아 주었다.
+		SIF FLAG:841 == 0
+			PRINTL 옛 근무표를 찾으면 3장에서 천계의 답장이 하루 빨라진다.
+		PRINTL [1] 직접 당직을 서고 옛 경비대를 찾는다 · 결산 고블린 +1
+		PRINTL [2] 명찰을 열쇠로 써 비상금을 꺼낸다 · 즉시 800G
+	CASE 5
+		PRINTL 용의 장부에 없는 쇳조각
+		PRINTL 산에서 온 감정사가 화살촉을 혀에 댔다. 「이건 내 할아버지의 이빨입니다. 누가 이걸 전쟁 물자로 팔았죠?」
+		PRINTL 「그 영감이라면 술집에서 제 송곳니를 걸고 내기를 하곤 했지.」 「……마왕님께서 그때 따신 건 왼쪽입니다. 이건 오른쪽이고요.」
+		IF FLAG:840 == 1
+			PRINTL 공방의 급료 장부에서 납품자의 서명이 발견됐다.
+		ENDIF
+		PRINTL [1] 화살함정 2개를 해체해 유골을 돌려준다 · 결산 +250G
+		PRINTL [2] 납품자를 추적해 기술을 인수한다 · 결산 화살함정 +1
+	CASE 6
+		PRINTL 그림자만 온 구출대
+		PRINTL 문틈으로 군장을 갖춘 그림자 여섯이 기어 들어왔다. 불을 끄자 문밖에서 사내의 목소리가 들렸다.
+		PRINTL 「이봐, 안에 내 그림자 있나? 몽마랑 하룻밤 잔 것까진 좋은데 그놈이 아침에 일어나질 않아.」
+		PRINTL 가장 덩치 큰 그림자가 침대 기둥을 두 팔로 끌어안았다.
+		IF FLAG:841 == 1
+			PRINTL 탈영병이 여섯의 군번을 불렀다. 마지막 번호에 그림자 둘이 동시에 손을 들었다.
+		ENDIF
+		PRINTL [1] 그림자들을 초소에 숨긴다 · 결산 고블린 +2
+		PRINTL [2] 몽마에게 귀향길을 맡긴다 · 결산 +180G
+	CASE 7
+		PRINTL 한 번 더 치른 장례식
+		PRINTL 천계의 사제가 같은 장례비를 두 번 청구했다. 관 안에서 누군가 세 번째 영수증을 밀어냈다.
+		PRINTL 「죽은 자가 편히 눈을 감도록 복된 밤을 베풀었을 뿐입니다.」 「그런데 사제 양반, 왜 그 양반이 자네 속옷을 흔들고 있지?」
+		IF FLAG:842 == 1
+			PRINTL 성문에 붙인 명부에서 이름을 지우고 온 사람이었다. 사제는 조용히 영수증을 찢었다.
+		ELSEIF FLAG:800 > 0
+			PRINTL 쿠델리아의 귀환일과 영수증의 날짜가 겹친다.
+		ENDIF
+		PRINTL [1] 생존자에게 통행증을 준다 · 결산 +200G
+		PRINTL [2] 빈 관으로 위장 수송대를 꾸린다 · 결산 화살함정 +2
+	CASE 8
+		PRINTL 칼집 속 두 번째 펜
+		IF FLAG:840 == 1
+			PRINTL 공방의 용사가 급료 장부를 들고 왔다. 「여기 죽은 사람도 월급을 받아요. 제가 직접 줬거든요.」
+		ELSE
+			PRINTL 세관의 용사가 두 장의 영수증을 겹쳐 보였다. 「마차 하나에 바퀴 자국이 여덟 개입니다.」
+		ENDIF
+		PRINTL 종이를 촛불에 비추자 반대편에서 다른 손이 같은 글씨를 쓰고 있었다.
+		PRINTL 당신이 ‘오늘 밤 내 방으로 와라’라고 써 보았다. 처음으로 반대편의 필체가 달라졌다. ‘밀린 급료부터 주시면요.’
+		PRINTL [1] 유령 서기를 고용한다 · 결산 +160G, 4장 필적 감정
+		PRINTL [2] 장부를 봉인하고 창고를 수색한다 · 즉시 고블린 9체
+	CASE 9
+		PRINTL 붉은 분필의 암호
+		IF FLAG:853
+			PRINTL 잠입조가 계단마다 남긴 붉은 점을 이어 보니 지하 감옥에서 성 밖까지 길이 뚫렸다.
+		ELSE
+			PRINTL 코볼트가 분필을 물고 돌아왔다. 앞발에는 함정을 피해 가는 발자국이 거꾸로 그려져 있다.
+		ENDIF
+		PRINTL 표식 옆에는 뿔 두 개가 달린 낯익은 얼굴이 그려져 있었다. 「……내가 저렇게 웃더냐?」 「예. 뭔가 아주 못된 생각을 하실 때요.」
+		PRINTL [1] 길을 열어 피난민을 맞는다 · 결산 고블린 +2, 3장 피난로 확보
+		PRINTL [2] 출구를 매복지로 바꾼다 · 결산 화살함정 +2
+	CASE 10
+		PRINTL 빈자리의 저녁 식사
+		IF FLAG:841 == 1
+			PRINTL 탈영병이 자기 몫을 덜어 빈 의자 앞에 놓았다. 「동생이 저를 찾으러 오는 날에는 따뜻한 게 있어야죠.」
+		ELSE
+			PRINTL 고향에 도착한 탈영병이 마른 빵을 보냈다. 빵 속에서 요새의 배급 인장이 나왔다.
+		ENDIF
+		PRINTL 「마왕님, 한 입 드셔 보세요.」 음마가 뜨거운 수프를 후후 불었다. 당신이 입을 벌리자 제 입에 쏙 넣어 버렸다.
+		PRINTL 「……기미예요, 기미. 세상에, 그렇게 서운한 얼굴도 하실 줄 아시네요.」
+		PRINTL [1] 야간 급식소를 연다 · 결산 고블린 +3, 후일담에 급식소 등장
+		PRINTL [2] 왕국 상단에 배급을 맡긴다 · 결산 +240G
+	CASE 11
+		PRINTL 새벽을 두 번 울린 종
+		IF FLAG:800 > 0
+			PRINTL 쿠델리아가 돌아온 날마다 종지기의 일당이 두 번씩 나갔다. 당직 음마는 두 번째 종소리를 밀랍에 담아 왔다.
+		ELSE
+			PRINTL 음마가 귀를 막았다. 「두 번째 종이 울리면 다들 어제처럼 인사해요. 저만 빼고.」
+		ENDIF
+		PRINTL 「처음 울렸을 때 마왕님이 제게 무슨 말씀을 하셨는지 기억하세요?」 음마가 당신의 귓가에 입술을 댔다.
+		PRINTL 「……거짓말 마라. 내가 그런 낯간지러운 소릴 했을 리가.」 「후훗. 두 번째에도 똑같이 말씀하셨어요.」
+		PRINTL [1] 밀랍을 천계로 보낸다 · 결산 +180G, 4장 증거 확보
+		PRINTL [2] 종을 초소로 옮긴다 · 결산 화살함정 +3
+ENDSELECT
+CALL ABYSS_DECIDE
+SIF RESULT == 0
+	RETURN 0
+OFFER = RESULT
+IF OFFER == 1
+	IF (CASE_ID == 0 && MONEY < 300) || (CASE_ID == 2 && ITEM:101 < 2) || (CASE_ID == 5 && ITEM:61 < 2)
+		PRINTW 필요한 자원이 부족해 청원을 보류했다.
+		RETURN 0
+	ENDIF
+	SELECTCASE CASE_ID
+		CASE 0
+			MONEY -= 300
+			FLAG:850 += 2
+			PRINTL 도면에 표시된 구덩이에서 장화 한 짝과 왕실의 측량추가 나왔다.
+		CASE 1
+			FLAG:848 += 120
+			PRINTL 유리병을 흔들자 서기관이 왼손으로 인장을 찍었다.
+		CASE 2
+			ITEM:101 -= 2
+			FLAG:849 += 2
+			PRINTL 아래쪽에서 망치 두 자루가 답했다. 공백기부터 갇힌 장인들의 후손이다.
+		CASE 3
+			FLAG:848 += 150
+			PRINTL 수면 위에 밤에만 다니는 나룻배가 떴다.
+		CASE 4
+			FLAG:849 += 1
+			PRINTL 「우리 딸이 잘 자게 해 주십시오.」 근무표를 불빛에 대자 뒷면의 글씨가 보였다.
+		CASE 5
+			ITEM:61 -= 2
+			FLAG:848 += 250
+			PRINTL 드래곤은 첫 송금과 함께 가문의 장례 초대장을 보냈다.
+		CASE 6
+			FLAG:849 += 2
+			PRINTL 초소의 불을 꺼도 경비 교대는 계속됐다.
+		CASE 7
+			FLAG:848 += 200
+			PRINTL 관에서 나온 이는 장례 행렬을 국경 마차 노선으로 바꿨다.
+		CASE 8
+			FLAG:848 += 160
+			PRINTL 새벽마다 빈 책상에서 펜이 움직이기 시작했다.
+		CASE 9
+			FLAG:849 += 2
+			PRINTL 피난민들이 불빛을 따라 내려와 성문 안에서 짐을 풀었다.
+		CASE 10
+			FLAG:849 += 3
+			PRINTL 첫 냄비가 비기도 전에 야간 경비들이 앞치마를 둘렀다.
+		CASE 11
+			FLAG:848 += 180
+			PRINTL 천계에서 기록 보관료와 두 날짜가 찍힌 수령증을 보내왔다.
+	ENDSELECT
+	SETBIT FLAG:845, CASE_ID
+ELSE
+	SELECTCASE CASE_ID
+		CASE 0
+			MONEY += 700
+			PRINTL 다음 날 쓸 가짜 지도가 벌써 지상 시장에서 베껴지고 있다.
+		CASE 1
+			MONEY += 900
+			PRINTL 귀족은 유리병을 품에 넣고 얼굴을 가린 채 떠났다.
+		CASE 2, 5
+			FLAG:850 += 1
+			PRINTL 공방에 새 화살촉 주형이 걸렸다.
+		CASE 3
+			ITEM:101 += 8
+			PRINTL 잠수종에서 고블린 여덟이 물을 짜며 내렸다.
+		CASE 4
+			MONEY += 800
+			PRINTL 비상금 밑에 작은 편지가 있었다. ‘교대가 끝나면 맛있는 걸 사 먹어라.’
+		CASE 6
+			FLAG:848 += 180
+			PRINTL 꿈길의 첫 통행료가 베갯잇에서 나왔다.
+		CASE 7
+			FLAG:850 += 2
+			PRINTL 빈 관을 실은 마차가 이번에는 화살을 가득 싣고 돌아왔다.
+		CASE 8
+			ITEM:101 += 9
+			PRINTL 사라진 교대조 아홉이 봉인된 창고에서 걸어 나왔다.
+		CASE 9
+			FLAG:850 += 2
+			PRINTL 거꾸로 찍힌 발자국 끝에서 쇠뇌의 시위가 당겨졌다.
+		CASE 10
+			FLAG:848 += 240
+			PRINTL 성문 옆에 밤새 불이 꺼지지 않는 빵집이 문을 열었다.
+		CASE 11
+			FLAG:850 += 3
+			PRINTL 두 번째 종이 울릴 때만 열리는 무기고가 발견됐다.
+	ENDSELECT
+ENDIF
+SETBIT FLAG:844, CASE_ID
+FLAG:846 = 0
+FLAG:847 = DAY + 1
+PRINTW 결정을 영지 장부에 기록했다.
+RETURN 0
+
+@ABYSS_REPORT
+PRINTFORML 다음 결산 {FLAG:838 + 3}일째 · 사흘 간격
+IF FLAG:837 == 1
+	PRINTL 향락의 회랑 · 기본 600G
+ELSE
+	PRINTL 지하 성채 · 기본 고블린 6체
+ENDIF
+PRINTFORML 추가 수입 {FLAG:848}G · 고블린 {FLAG:849}체 · 화살함정 {FLAG:850}개 (재고 99까지)
+IF FLAG:840 == 1
+	PRINTL 2장 · 마석 압류와 공방 급료
+ELSEIF FLAG:840 == 2
+	PRINTL 2장 · 요새 뒷길 세관
+ENDIF
+IF FLAG:841 == 1
+	PRINTL 3장 · 탈영병 보호
+ELSEIF FLAG:841 == 2
+	PRINTL 3장 · 귀환 지원
+ENDIF
+IF FLAG:842 == 1
+	PRINTL 4장 · 명부 공개
+ELSEIF FLAG:842 == 2
+	PRINTL 4장 · 비밀 통행증
+ENDIF
+LOCAL = 0
+FOR LOCAL:1, 0, 12
+	LOCAL += GETBIT(FLAG:844,LOCAL:1)
+NEXT
+PRINTFORMW 해결한 청원 {LOCAL} / 12
+RETURN 0

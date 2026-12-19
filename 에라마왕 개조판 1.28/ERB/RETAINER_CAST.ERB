@@ -1,0 +1,560 @@
+; 동료 번호는 원 사건 번호와 같다. 대응 선택, 인연, 주 특기, 보조 특기 순으로 반환한다.
+@RETAINER_DATA, ARG:0
+SELECTCASE ARG:0
+	CASE 1
+		RETURN 1, 1, 0, 1
+	CASE 2
+		RETURN 1, 0, 2, 3
+	CASE 3
+		RETURN 1, 3, 4, 5
+	CASE 4
+		RETURN 1, 2, 3, 4
+	CASE 5
+		RETURN 1, 1, 6, 5
+	CASE 6
+		RETURN 2, 1, 2, 5
+	CASE 7
+		RETURN 1, 0, 6, 7
+	CASE 8
+		RETURN 2, 0, 1, 6
+	CASE 9
+		RETURN 1, 1, 5, 7
+	CASE 10
+		RETURN 1, 3, 4, 0
+	CASE 11
+		RETURN 1, 2, 0, 6
+	CASE 12
+		RETURN 2, 1, 1, 0
+	CASE 13
+		RETURN 1, 3, 3, 0
+	CASE 14
+		RETURN 1, 1, 5, 1
+	CASE 15
+		RETURN 1, 3, 0, 7
+	CASE 16
+		RETURN 1, 0, 2, 4
+	CASE 17
+		RETURN 2, 1, 2, 7
+	CASE 18
+		RETURN 1, 3, 4, 2
+	CASE 19
+		RETURN 1, 0, 6, 3
+	CASE 20
+		RETURN 2, 2, 2, 0
+	CASE 21
+		RETURN 1, 0, 6, 1
+	CASE 22
+		RETURN 1, 2, 7, 3
+	CASE 23
+		RETURN 2, 3, 0, 4
+	CASE 24
+		RETURN 1, 2, 5, 0
+	CASE 25
+		RETURN 1, 1, 1, 7
+	CASE 26
+		RETURN 1, 0, 3, 1
+	CASE 27
+		RETURN 1, 0, 7, 2
+	CASE 28
+		RETURN 2, 3, 4, 6
+	CASE 29
+		RETURN 2, 1, 2, 6
+	CASE 30
+		RETURN 1, 3, 4, 3
+	CASE 31
+		RETURN 1, 3, 0, 2
+	CASE 32
+		RETURN 1, 2, 3, 5
+	CASE 33
+		RETURN 1, 3, 6, 2
+	CASE 34
+		RETURN 2, 1, 1, 2
+	CASE 35
+		RETURN 2, 0, 3, 2
+	CASE 36
+		RETURN 1, 0, 7, 5
+	CASE 37
+		RETURN 1, 2, 7, 1
+	CASE 38
+		RETURN 2, 0, 3, 6
+	CASE 39
+		RETURN 1, 1, 0, 3
+	CASE 40
+		RETURN 1, 3, 4, 7
+	CASE 41
+		RETURN 1, 3, 4, 1
+	CASE 42
+		RETURN 1, 2, 5, 3
+	CASE 43
+		RETURN 1, 0, 2, 1
+	CASE 44
+		RETURN 1, 1, 5, 6
+	CASE 45
+		RETURN 1, 3, 0, 5
+	CASE 46
+		RETURN 2, 0, 1, 3
+	CASE 47
+		RETURN 2, 1, 5, 4
+	CASE 48
+		RETURN 1, 0, 6, 0
+	CASE 49
+		RETURN 1, 2, 3, 7
+ENDSELECT
+RETURN 0
+
+@RETAINER_NAME, ARG:0
+#FUNCTIONS
+SELECTCASE ARG:0
+	CASE 1
+		RETURNF "엘루네 · 순례자"
+	CASE 2
+		RETURNF "세이라 · 정찰대장"
+	CASE 3
+		RETURNF "베른 · 남작"
+	CASE 4
+		RETURNF "카시안 · 흑기사"
+	CASE 5
+		RETURNF "오르골 · 황실 인형"
+	CASE 6
+		RETURNF "비올라 · 망명 공주"
+	CASE 7
+		RETURNF "브란 · 드워프 장인"
+	CASE 8
+		RETURNF "톱니 · 굴착반장"
+	CASE 9
+		RETURNF "가룬 · 오크 대표"
+	CASE 10
+		RETURNF "네리아 · 서큐버스 간부"
+	CASE 11
+		RETURNF "테오 · 금서의 제자"
+	CASE 12
+		RETURNF "루미 · 별빛 견습생"
+	CASE 13
+		RETURNF "실바나 · 엘프 여백작"
+	CASE 14
+		RETURNF "에다 · 치유사"
+	CASE 15
+		RETURNF "모르칸 · 리치 집사"
+	CASE 16
+		RETURNF "코린 · 왕실 밀정"
+	CASE 17
+		RETURNF "레아 · 왕릉 도굴꾼"
+	CASE 18
+		RETURNF "발렌 · 심문관"
+	CASE 19
+		RETURNF "두린 · 광산 길드장"
+	CASE 20
+		RETURNF "아셀 · 타락 천사"
+	CASE 21
+		RETURNF "밀로 · 초보 모험가 목수"
+	CASE 22
+		RETURNF "라잔 · 옛 마족 영주"
+	CASE 23
+		RETURNF "에린델 · 고위 현자"
+	CASE 24
+		RETURNF "리에나 · 꿈의 성녀"
+	CASE 25
+		RETURNF "맥 · 핵의 파수꾼"
+	CASE 26
+		RETURNF "로데릭 · 변경 영주"
+	CASE 27
+		RETURNF "니메 · 장로회 자객"
+	CASE 28
+		RETURNF "페린 · 환몽 연금술사"
+	CASE 29
+		RETURNF "잉크 · 고블린 회계사"
+	CASE 30
+		RETURNF "세레나 · 궁정 음유시인"
+	CASE 31
+		RETURNF "라미아 · 거울의 마도사"
+	CASE 32
+		RETURNF "하르트 · 성기사단 부단장"
+	CASE 33
+		RETURNF "미레유 · 엘프 시녀장"
+	CASE 34
+		RETURNF "네모라 · 유령선 선장"
+	CASE 35
+		RETURNF "오스틴 · 징수관"
+	CASE 36
+		RETURNF "우르칸 · 오크 족장"
+	CASE 37
+		RETURNF "울 · 태초수"
+	CASE 38
+		RETURNF "벨카 · 용병 길드장"
+	CASE 39
+		RETURNF "이실 · 마지막 왕손"
+	CASE 40
+		RETURNF "벨베트 · 서큐버스 여왕"
+	CASE 41
+		RETURNF "아르코 · 연회장 악사"
+	CASE 42
+		RETURNF "요엘 · 지하 사제"
+	CASE 43
+		RETURNF "루시안 · 대귀족의 서자"
+	CASE 44
+		RETURNF "마르타 · 유민 대표"
+	CASE 45
+		RETURNF "이레네 · 옛 애첩의 유령"
+	CASE 46
+		RETURNF "클로에 · 길드 감찰관"
+	CASE 47
+		RETURNF "엘리안 · 망명 엘프 귀족"
+	CASE 48
+		RETURNF "레이븐 · 전설의 대도"
+	CASE 49
+		RETURNF "칼렌 · 삼왕국 특사"
+ENDSELECT
+RETURNF ""
+
+@RETAINER_PROFILE, ARG:0
+SELECTCASE ARG:0
+	CASE 1
+		PRINTL 오만한 낭만가 · 인연 릴리
+		PRINTL 고유기 「별거울」 · 마력 / 안정
+	CASE 2
+		PRINTL 의심 많은 완벽주의자 · 인연 마오
+		PRINTL 고유기 「무음 호각」 · 첩보 / 권위
+	CASE 3
+		PRINTL 허세 뒤에 정이 많은 도박꾼 · 인연 당직 음마
+		PRINTL 고유기 「가면 경매」 · 향락 / 충성
+	CASE 4
+		PRINTL 말보다 서약을 믿는 기사 · 인연 쿠델리아
+		PRINTL 고유기 「파문검」 · 권위 / 향락
+	CASE 5
+		PRINTL 예의에 집착하는 호기심쟁이 · 인연 릴리
+		PRINTL 고유기 「태엽 시종」 · 공방 / 충성
+	CASE 6
+		PRINTL 대담한 현실주의자 · 인연 릴리
+		PRINTL 고유기 「일곱 번째 칼」 · 첩보 / 충성
+	CASE 7
+		PRINTL 과묵한 복수심의 소유자 · 인연 마오
+		PRINTL 고유기 「산맥의 쐐기」 · 공방 / 공포
+	CASE 8
+		PRINTL 겁은 많아도 동료를 챙긴다 · 인연 마오
+		PRINTL 고유기 「수맥 청음」 · 안정 / 공방
+	CASE 9
+		PRINTL 굶주림에 민감한 원칙주의자 · 인연 릴리
+		PRINTL 고유기 「전장의 솥」 · 충성 / 공포
+	CASE 10
+		PRINTL 달콤한 승부사 · 인연 당직 음마
+		PRINTL 고유기 「두 겹의 꿈」 · 향락 / 마력
+	CASE 11
+		PRINTL 집요한 회의론자 · 인연 쿠델리아
+		PRINTL 고유기 「지워진 각주」 · 마력 / 공방
+	CASE 12
+		PRINTL 호기심이 앞서는 발명가 · 인연 릴리
+		PRINTL 고유기 「이슬 등불」 · 안정 / 마력
+	CASE 13
+		PRINTL 자존심 센 협상가 · 인연 당직 음마
+		PRINTL 고유기 「혈문 인장」 · 권위 / 마력
+	CASE 14
+		PRINTL 돈에 밝고 환자에게 약하다 · 인연 릴리
+		PRINTL 고유기 「야간 진료」 · 충성 / 안정
+	CASE 15
+		PRINTL 깐깐한 옛 궁정의 충신 · 인연 당직 음마
+		PRINTL 고유기 「네 번째 잔」 · 마력 / 공포
+	CASE 16
+		PRINTL 취한 척하는 수다쟁이 · 인연 마오
+		PRINTL 고유기 「거품 암호」 · 첩보 / 향락
+	CASE 17
+		PRINTL 미신을 믿는 탐욕가 · 인연 릴리
+		PRINTL 고유기 「석관의 눈」 · 첩보 / 공포
+	CASE 18
+		PRINTL 체면에 약한 이중생활자 · 인연 당직 음마
+		PRINTL 고유기 「비밀 고해」 · 향락 / 첩보
+	CASE 19
+		PRINTL 손익에 철저한 장사꾼 · 인연 마오
+		PRINTL 고유기 「흑철 감별」 · 공방 / 권위
+	CASE 20
+		PRINTL 침묵을 즐기는 관찰자 · 인연 쿠델리아
+		PRINTL 고유기 「깃털 도청」 · 첩보 / 마력
+	CASE 21
+		PRINTL 수평에 집착하는 낙천가 · 인연 마오
+		PRINTL 고유기 「역설계」 · 공방 / 안정
+	CASE 22
+		PRINTL 반골 기질의 명예주의자 · 인연 쿠델리아
+		PRINTL 고유기 「왕좌의 흠집」 · 공포 / 권위
+	CASE 23
+		PRINTL 권태와 열정 사이의 탐구자 · 인연 당직 음마
+		PRINTL 고유기 「필멸의 한때」 · 마력 / 향락
+	CASE 24
+		PRINTL 다정하고 직설적인 논객 · 인연 쿠델리아
+		PRINTL 고유기 「새벽 고해」 · 충성 / 마력
+	CASE 25
+		PRINTL 시를 숨기는 오크 전사 · 인연 릴리
+		PRINTL 고유기 「두 번째 맥박」 · 안정 / 공포
+	CASE 26
+		PRINTL 야심 많은 기회주의자 · 인연 마오
+		PRINTL 고유기 「경계세」 · 권위 / 안정
+	CASE 27
+		PRINTL 스승에게 약한 냉혈가 · 인연 마오
+		PRINTL 고유기 「침묵의 활」 · 공포 / 첩보
+	CASE 28
+		PRINTL 허풍 섞인 몽상가 · 인연 당직 음마
+		PRINTL 고유기 「향의 특허」 · 향락 / 공방
+	CASE 29
+		PRINTL 숫자에 약한 척하는 천재 · 인연 릴리
+		PRINTL 고유기 「이중 금고」 · 첩보 / 공방
+	CASE 30
+		PRINTL 풍문을 사랑하는 자유인 · 인연 당직 음마
+		PRINTL 고유기 「열세 번째 후렴」 · 향락 / 권위
+	CASE 31
+		PRINTL 거짓말을 못 하는 독설가 · 인연 당직 음마
+		PRINTL 고유기 「속마음의 은박」 · 마력 / 첩보
+	CASE 32
+		PRINTL 사랑과 명예를 함께 지킨다 · 인연 쿠델리아
+		PRINTL 고유기 「쌍검 맹세」 · 권위 / 충성
+	CASE 33
+		PRINTL 총애를 두고 경쟁하는 장난꾸러기 · 인연 당직 음마
+		PRINTL 고유기 「은수저 감정」 · 공방 / 첩보
+	CASE 34
+		PRINTL 빚을 잊지 않는 항해사 · 인연 릴리
+		PRINTL 고유기 「역류 항로」 · 안정 / 첩보
+	CASE 35
+		PRINTL 구두쇠지만 은근히 대범하다 · 인연 마오
+		PRINTL 고유기 「면세 도장」 · 권위 / 첩보
+	CASE 36
+		PRINTL 순정에 약한 호전가 · 인연 마오
+		PRINTL 고유기 「장미 공성진」 · 공포 / 충성
+	CASE 37
+		PRINTL 약속을 기억하는 심층의 파수꾼 · 인연 쿠델리아
+		PRINTL 고유기 「검은 이빨」 · 공포 / 안정
+	CASE 38
+		PRINTL 양쪽에 판돈을 거는 협상가 · 인연 마오
+		PRINTL 고유기 「이중 계약」 · 권위 / 공방
+	CASE 39
+		PRINTL 가문의 죄를 짊어진 이상가 · 인연 릴리
+		PRINTL 고유기 「별의 유언」 · 마력 / 권위
+	CASE 40
+		PRINTL 자존심 강한 유혹의 달인 · 인연 당직 음마
+		PRINTL 고유기 「한밤의 섭정」 · 향락 / 공포
+	CASE 41
+		PRINTL 오래된 춤을 아끼는 완고한 악사 · 인연 당직 음마
+		PRINTL 고유기 「샘의 화음」 · 향락 / 안정
+	CASE 42
+		PRINTL 다정한 불경꾼 · 인연 쿠델리아
+		PRINTL 고유기 「응답하는 제단」 · 충성 / 권위
+	CASE 43
+		PRINTL 야망을 감추지 못하는 겁쟁이 · 인연 마오
+		PRINTL 고유기 「커튼 뒤의 주문」 · 첩보 / 안정
+	CASE 44
+		PRINTL 남의 끼니부터 세는 대장장이 · 인연 릴리
+		PRINTL 고유기 「첫눈의 식탁」 · 충성 / 공방
+	CASE 45
+		PRINTL 다정한 독설과 짓궂은 질투 · 인연 당직 음마
+		PRINTL 고유기 「잃어버린 반지」 · 마력 / 충성
+	CASE 46
+		PRINTL 규정의 빈틈을 즐기는 감식가 · 인연 마오
+		PRINTL 고유기 「진홍 장갑」 · 안정 / 권위
+	CASE 47
+		PRINTL 연인을 위해 작위를 버린 외교가 · 인연 릴리
+		PRINTL 고유기 「혼례 매듭」 · 충성 / 향락
+	CASE 48
+		PRINTL 위험한 내기를 즐기는 나르시시스트 · 인연 마오
+		PRINTL 고유기 「열한 번째 길」 · 공방 / 마력
+	CASE 49
+		PRINTL 침묵으로 상대를 재는 책략가 · 인연 쿠델리아
+		PRINTL 고유기 「네 번째 술잔」 · 권위 / 공포
+ENDSELECT
+RETURN 0
+
+@RETAINER_STORY, ARG:0
+SELECTCASE ARG:0
+	CASE 1
+		PRINTL 옛 연인의 주름까지 그려 넣은 초상화를 내밀었다. 「그이도 같이 늙을 수 있는 거울을 만들어 줘요.」
+		PRINTL [1] 두 사람이 함께 볼 거울을 건넨다 · 마력 강화
+		PRINTL [2] 빛바랜 초상을 복원한다 · 안정 강화
+	CASE 2
+		PRINTL 호각을 불자 숲에서 답이 두 번 돌아왔다. 「제자 하나가 아직도 저를 대장이라 부르네요.」
+		PRINTL [1] 제자에게 암호를 가르친다 · 첩보 강화
+		PRINTL [2] 숲 경계선을 다시 그린다 · 권위 강화
+	CASE 3
+		PRINTL 부인이 먼저 보낸 초대장과 자기 것을 포개 보였다. 「처음으로 같은 날 비었어요. 하필 둘 다 여기서.」
+		PRINTL [1] 둘만의 가면무도회를 연다 · 향락 강화
+		PRINTL [2] 부부에게 시장 운영권을 준다 · 충성 강화
+	CASE 4
+		PRINTL 검날에서 축복이 되살아났다. 「이제 와 용서하신다고요? 전 이미 새 맹세를 했습니다.」
+		PRINTL [1] 스스로 맹세를 고르게 한다 · 권위 강화
+		PRINTL [2] 옛 성검을 다시 벼린다 · 향락 강화
+	CASE 5
+		PRINTL 삼천 년 치 밀린 휴가를 단 하루로 신청했다. 「쉬는 법이 기록되어 있지 않습니다.」
+		PRINTL [1] 초소에서 낮잠을 가르친다 · 공방 강화
+		PRINTL [2] 새 태엽을 선물한다 · 충성 강화
+	CASE 6
+		PRINTL 일곱 번째 단검으로 혼인 서약서를 잘랐다. 「이제 제 이름으로 쓰는 첫 법령이에요.」
+		PRINTL [1] 망명자들의 증인을 맡긴다 · 첩보 강화
+		PRINTL [2] 야시장에 귀빈석을 내준다 · 충성 강화
+	CASE 7
+		PRINTL 완성한 공성추에 고향 산의 이름을 새겼다가 지웠다. 「저 산에도 아직 사는 사람이 있겠지.」
+		PRINTL [1] 피난 갱도를 설계한다 · 공방 강화
+		PRINTL [2] 성벽 시험을 맡긴다 · 공포 강화
+	CASE 8
+		PRINTL 열세 번째 목소리가 반장의 어릴 적 별명을 불렀다. 「녀석도 우리 편이면 일당을 줘야죠.」
+		PRINTL [1] 작업반에 한 자리를 더 둔다 · 안정 강화
+		PRINTL [2] 수맥에 경보종을 단다 · 공방 강화
+	CASE 9
+		PRINTL 제일 작은 그릇을 골라 맨 뒤에 섰다. 「마지막 병사한테도 고기가 가는지 보려고.」
+		PRINTL [1] 배식 순서를 맡긴다 · 충성 강화
+		PRINTL [2] 보급선을 호위시킨다 · 공포 강화
+	CASE 10
+		PRINTL 숙적의 향수를 뿌리고 왔다. 「눈 감고도 저를 알아보나 내기했거든요. 자, 대답은 신중하게.」
+		PRINTL [1] 둘의 합동 공연을 후원한다 · 향락 강화
+		PRINTL [2] 꿈길의 경비를 부탁한다 · 마력 강화
+	CASE 11
+		PRINTL 금서의 저자란에 자신의 필체가 있었다. 「내가 스승을 베낀 걸까요, 그 반대일까요?」
+		PRINTL [1] 사라진 원고를 찾는다 · 마력 강화
+		PRINTL [2] 금서를 분해해 대조한다 · 공방 강화
+	CASE 12
+		PRINTL 작은 병에 새벽빛을 담아 왔다. 「먼저 불을 켜야 하는 곳이 어디예요?」
+		PRINTL [1] 피난로를 밝힌다 · 안정 강화
+		PRINTL [2] 공방 등불을 바꾼다 · 마력 강화
+	CASE 13
+		PRINTL 가계도 한 장을 비워 놓았다. 「여기서부터 제 뜻대로 이름을 적으려고요.」
+		PRINTL [1] 가문의 방계까지 초대한다 · 권위 강화
+		PRINTL [2] 가면 살롱의 후견을 맡긴다 · 마력 강화
+	CASE 14
+		PRINTL 청구서에 치료비 대신 이불 두 장을 적었다. 「저쪽 침대는 내일도 비지 않을 거예요.」
+		PRINTL [1] 왕진 마차를 보낸다 · 충성 강화
+		PRINTL [2] 치료소를 확장한다 · 안정 강화
+	CASE 15
+		PRINTL 독이 든 잔 네 개 중 하나에만 입술 자국이 있다. 「그날의 손님을 아직 기억하십니까?」
+		PRINTL [1] 이레네의 자리를 마련한다 · 마력 강화
+		PRINTL [2] 봉인 당시의 독을 감정한다 · 공포 강화
+	CASE 16
+		PRINTL 맥주 거품에 그린 지도가 지워지지 않았다. 「누가 이 테이블에 기록 주문을 걸었네요.」
+		PRINTL [1] 역정보를 새긴다 · 첩보 강화
+		PRINTL [2] 술집에 감시망을 둔다 · 향락 강화
+	CASE 17
+		PRINTL 저주받은 초상화가 빈 액자로 돌아왔다. 「이번엔 제가 그림을 찾으러 갈 차례죠.」
+		PRINTL [1] 왕릉의 샛길을 조사한다 · 첩보 강화
+		PRINTL [2] 초상화의 저주를 푼다 · 공포 강화
+	CASE 18
+		PRINTL 침실 문틈으로 내일 설교문을 밀어 넣었다. 「세 번째 문단만 빼 주시겠습니까? 어젯밤 제 얘기라서요.」
+		PRINTL [1] 익명 고해소를 연다 · 향락 강화
+		PRINTL [2] 설교에 암호를 숨긴다 · 첩보 강화
+	CASE 19
+		PRINTL 금보다 비싼 계약서라며 빈 종이를 내밀었다. 「첫 줄은 장인들이 직접 쓰게 해 주시오.」
+		PRINTL [1] 광산 조합을 공인한다 · 공방 강화
+		PRINTL [2] 흑철 수송을 재편한다 · 권위 강화
+	CASE 20
+		PRINTL 검은 깃털을 베개에 꽂았다. 「오늘 밤은 제가 엿들은 천계의 꿈을 들려드릴게요.」
+		PRINTL [1] 천계의 속삭임을 기록한다 · 첩보 강화
+		PRINTL [2] 침실의 결계를 보완한다 · 마력 강화
+	CASE 21
+		PRINTL 왕좌 아래에 나무 쐐기를 밀어 넣었다. 「폐하가 세상을 비뚤게 보시는 이유를 찾았어요.」
+		PRINTL [1] 초소부터 수리한다 · 공방 강화
+		PRINTL [2] 함정 경첩을 개량한다 · 안정 강화
+	CASE 22
+		PRINTL 자기가 올린 반란 격문을 끝까지 읽었다. 「틀린 말은 없지 않습니까. 맞춤법은 좀 틀렸지만.」
+		PRINTL [1] 영주 회의를 소집한다 · 공포 강화
+		PRINTL [2] 창고 경비를 맡긴다 · 권위 강화
+	CASE 23
+		PRINTL 하루가 끝나는 순간의 향을 만들었다. 「이 향이 사라질 때까지만 손을 잡아 주시겠어요?」
+		PRINTL [1] 이별의 향을 회랑에 남긴다 · 마력 강화
+		PRINTL [2] 사라지는 마법을 연구한다 · 향락 강화
+	CASE 24
+		PRINTL 오늘은 꿈에 의자를 두 개만 가져왔다. 「제 고민은 다 털어놨잖아요. 폐하 차례예요.」
+		PRINTL [1] 마왕의 악몽을 들려준다 · 충성 강화
+		PRINTL [2] 성문의 꿈을 지켜 달라 한다 · 마력 강화
+	CASE 25
+		PRINTL 자작시의 운율이 균열의 진동과 일치했다. 「폐하, 마지막 행이 아직 안 끝났습니다.」
+		PRINTL [1] 시를 노래로 가르친다 · 안정 강화
+		PRINTL [2] 진동으로 균열을 찾는다 · 공포 강화
+	CASE 26
+		PRINTL 지도에서 자기 영지를 검게 칠했다. 「이 선을 지우면 제 백성도 폐하의 백성입니까?」
+		PRINTL [1] 공동 시장을 열어 준다 · 권위 강화
+		PRINTL [2] 징세권을 재조정한다 · 안정 강화
+	CASE 27
+		PRINTL 시위에서 작은 호각 소리가 났다. 「스승님은 늘 제가 숨 쉬는 박자까지 아셨어요.」
+		PRINTL [1] 세이라의 옛 신호를 복원한다 · 공포 강화
+		PRINTL [2] 화살을 새로 깎는다 · 첩보 강화
+	CASE 28
+		PRINTL 당신의 얼굴을 병에서 지웠더니 항의 편지가 쌓였다. 「이번엔 폐하의 친필로 어떠세요?」
+		PRINTL [1] 한정판에 서명한다 · 향락 강화
+		PRINTL [2] 조합의 인증을 강화한다 · 공방 강화
+	CASE 29
+		PRINTL 이번엔 제 월급에서 한 닢이 사라졌다. 「제가 안 훔친 건 처음이라 기분이 묘하네요.」
+		PRINTL [1] 함정 금고를 만든다 · 첩보 강화
+		PRINTL [2] 급료 감사를 맡긴다 · 공방 강화
+	CASE 30
+		PRINTL 마지막 절을 귓속에만 불러 줬다. 「오늘 밤 여기서 있었던 일까지가 한 곡이에요.」
+		PRINTL [1] 연회장 독점 공연을 연다 · 향락 강화
+		PRINTL [2] 노래에 지상 암호를 싣는다 · 권위 강화
+	CASE 31
+		PRINTL 거울 뒤에서 당신 목소리로 고백이 흘러나왔다. 「이번엔 전 아무 짓도 안 했어요.」
+		PRINTL [1] 솔직한 밤을 허락한다 · 마력 강화
+		PRINTL [2] 거울의 은박을 봉인한다 · 첩보 강화
+	CASE 32
+		PRINTL 약혼반지를 검 손잡이에 걸었다. 「돌아갈 곳이 있어야 버틸 수 있는 싸움도 있습니다.」
+		PRINTL [1] 귀환 호위를 맡긴다 · 권위 강화
+		PRINTL [2] 기사단에 결투를 청한다 · 충성 강화
+	CASE 33
+		PRINTL 저녁상에 은수저 두 벌을 올렸다. 「독이 없는 건 보증해요. 맛은 직접 확인해 주세요.」
+		PRINTL [1] 함께 시식한다 · 공방 강화
+		PRINTL [2] 공방에 새 검사를 도입한다 · 첩보 강화
+	CASE 34
+		PRINTL 배에 한 사람만을 위한 선실이 있다. 「왕비 전하께서 멀미를 하시거든요.」
+		PRINTL [1] 침실로 이어진 물길을 찾는다 · 안정 강화
+		PRINTL [2] 선착장 방벽을 높인다 · 첩보 강화
+	CASE 35
+		PRINTL 속옷까지 과세 대상이라는 조항을 읽다 문득 입을 다물었다. 「……제가 지울까요?」
+		PRINTL [1] 야시장에 면세권을 준다 · 권위 강화
+		PRINTL [2] 왕실 탈세 장부를 압수한다 · 첩보 강화
+	CASE 36
+		PRINTL 여기사에게 답장을 쓰다 방패를 세 개나 망쳤다. 「종이는 너무 작습니다.」
+		PRINTL [1] 결투장에 꽃을 심는다 · 공포 강화
+		PRINTL [2] 공성 훈련을 맡긴다 · 충성 강화
+	CASE 37
+		PRINTL 당신이 사슬을 잡자 거대한 머리가 조용히 낮아졌다. 「이번에는 내 이름도 기억하나?」
+		PRINTL [1] 옛 이름으로 불러 준다 · 공포 강화
+		PRINTL [2] 사슬을 수호 문양으로 바꾼다 · 안정 강화
+	CASE 38
+		PRINTL 탁자 아래서 발을 밟아 왔다. 「이번엔 진짜 제 편이 필요해요. 부관은 빼고요.」
+		PRINTL [1] 길드의 재판을 맡는다 · 권위 강화
+		PRINTL [2] 용병을 교관으로 임명한다 · 공방 강화
+	CASE 39
+		PRINTL 어머니의 이름이 적힌 잎을 가슴에 달았다. 「이제야 제 이름을 써도 될 것 같습니다.」
+		PRINTL [1] 숲에 진실을 알린다 · 마력 강화
+		PRINTL [2] 왕관을 기억의 그릇으로 삼는다 · 권위 강화
+	CASE 40
+		PRINTL 빈 국새함에 당신의 단추를 넣었다. 「나라 하나와 맞바꾼 밤이니 기념품 정도는 받아야죠.」
+		PRINTL [1] 국새로 야간 칙령을 찍는다 · 향락 강화
+		PRINTL [2] 새벽의 정무를 나눈다 · 공포 강화
+	CASE 41
+		PRINTL 천 년 만에 마침표를 찍은 악보를 보였다. 「마지막 두 마디는 직접 추셔야 합니다.」
+		PRINTL [1] 음마와 마지막 춤을 춘다 · 향락 강화
+		PRINTL [2] 샘의 음률로 결계를 짠다 · 안정 강화
+	CASE 42
+		PRINTL 신도들이 바친 첫 제물은 귀마개였다. 「밤마다 모든 기도를 들으시려면 피곤하시잖아요.」
+		PRINTL [1] 소원을 나눠 듣는다 · 충성 강화
+		PRINTL [2] 기도로 성벽을 울린다 · 권위 강화
+	CASE 43
+		PRINTL 옷장에 두고 간 칼을 찾으러 왔다. 「이번엔 제대로 정문으로 들어왔습니다.」
+		PRINTL [1] 정식 사절로 보낸다 · 첩보 강화
+		PRINTL [2] 침실 경호를 시험한다 · 안정 강화
+	CASE 44
+		PRINTL 빵 한 덩이를 열두 조각으로 갈랐다. 마지막 한 조각을 당신 손에 올렸다. 「주인도 한 식구잖아요.」
+		PRINTL [1] 공동 식당을 연다 · 충성 강화
+		PRINTL [2] 제빵 화덕을 개량한다 · 공방 강화
+	CASE 45
+		PRINTL 새벽까지 당신 옆에 누워 이불을 잡아당겼다. 「이번에는 내가 먼저 잠들 테니 사라지지 마.」
+		PRINTL [1] 이름을 반지 안에 새긴다 · 마력 강화
+		PRINTL [2] 첫 춤을 다시 청한다 · 충성 강화
+	CASE 46
+		PRINTL 새 장갑이 당신의 손을 잡자마자 새빨개졌다. 「마력 때문이라니까요. 얼굴까지 보실 필요는……」
+		PRINTL [1] 감찰실에 역정보를 보낸다 · 안정 강화
+		PRINTL [2] 성의 결계를 검수한다 · 권위 강화
+	CASE 47
+		PRINTL 기사가 문밖에서 기다리는 동안 매듭을 풀어 보였다. 「하나가 끊어져도 다른 쪽이 붙잡아요.」
+		PRINTL [1] 두 사람에게 국경을 맡긴다 · 충성 강화
+		PRINTL [2] 피난민의 혼례를 주선한다 · 향락 강화
+	CASE 48
+		PRINTL 당신의 베개 아래서 장미가 나왔다. 「경비 점검이에요. 다음번엔 저도 두고 갈까요?」
+		PRINTL [1] 장미로 가짜 통로를 표시한다 · 공방 강화
+		PRINTL [2] 그 길에 왕실 금고를 둔다 · 마력 강화
+	CASE 49
+		PRINTL 비어 있던 잔에 혼자 술을 따랐다. 「세 왕을 속이고도 건배할 사람이 없군요.」
+		PRINTL [1] 마왕의 잔을 부딪친다 · 권위 강화
+		PRINTL [2] 깃발 아래 중립지대를 만든다 · 공포 강화
+ENDSELECT
+RETURN 0

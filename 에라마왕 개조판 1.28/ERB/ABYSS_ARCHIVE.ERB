@@ -1,0 +1,227 @@
+; 833 완료한 유적 비트, 834 다음 탐사일, 835 보류한 유적(1~4)
+; 836 계약을 택한 유적 비트, 837 재건 시설, 838 마지막 결산일+1
+@ABYSS_ARCHIVE
+$ARCHIVE
+DRAWLINE
+PRINTL 심연 연대기 · 첫 장  봉인 아래의 목소리
+PRINTL [1] 다섯 시대의 벽화를 읽는다
+PRINTL [2] 발견한 기록과 계약을 살핀다
+IF FLAG:837
+	PRINTL [3] 영지의 운영 방침을 확인한다
+ELSEIF FLAG:833 == 15
+	PRINTL [3] 네 번째 열쇠로 옛 대문을 연다
+ELSEIF FLAG:834 > DAY
+	PRINTL 다음 날 탐사대가 돌아온다.
+ELSEIF FLAG:835
+	PRINTL [3] 보류한 현장으로 돌아간다
+ELSE
+	PRINTL 계약 두 건이면 향락의 회랑, 직영 두 곳이면 지하 성채를 재건할 수 있다.
+	PRINTL [3] 봉인석 아래를 탐사한다 · 하루 한 곳
+ENDIF
+PRINTL [0] 거점으로
+INPUT
+SIF RESULT == 0
+	RETURN 0
+IF RESULT == 1
+	CALL ABYSS_MURAL
+ELSEIF RESULT == 2
+	CALL ABYSS_LEDGER
+ELSEIF RESULT == 3
+	IF FLAG:833 == 15
+		CALL ABYSS_GATE
+	ELSEIF FLAG:834 <= DAY
+		CALL ABYSS_RUIN
+	ENDIF
+ENDIF
+GOTO ARCHIVE
+
+@ABYSS_MURAL
+PRINTL 태초기 · 첫 균열
+PRINTL 빛의 신들이 대륙을 빚고 남은 어둠과 욕망을 땅 밑에 밀어 넣었다. 마지막 신이 봉인에 제 이름을 가장 크게 새기자, 그 오만을 먹고 심연에 첫 맥박이 뛰었다.
+PRINTW 벽에 손을 대면 지금도 박동이 느껴진다. 지상에서 누군가 제 몫보다 많은 것을 원할 때마다 한 박자씩 빨라진다.
+PRINTL 신화기 · 별빛 제국
+PRINTL 천 년을 산 엘프의 여왕은 첫 입맞춤의 맛을 잊었다. 그 맛을 되찾아 주는 자에게 하룻밤을 허락하겠노라 했더니, 그날 밤에만 현자가 일곱이나 지하로 내려갔다.
+PRINTL 첫 봉인이 깨진 건 그 이튿날이었다. 벽화 속 여왕은 손가락 끝에 맺힌 검은 마기를 혀로 핥고 있다.
+PRINTL 「그래서 일곱 중 누구랑 주무셨을까요?」 「저 그림의 뒷면을 봐라.」 「……어머. 여덟 번째 분은 누구세요?」
+PRINTW 숲의 귀족들이 향로를 깨뜨리자 지하의 동족은 별을 가리는 천장을 올렸다. 내전이 끝났을 때 제국에서 가장 온전히 남은 건 성채의 지하층이었다.
+PRINTL 암흑기 · 초대 마왕
+PRINTL 인간의 왕국이 평야를 나누고 드워프가 산맥 아래로 길을 냈다. 당신은 흩어진 엘프 성채를 잇고 인간의 집착과 지하 엘프의 마기로 군단을 빚었다.
+PRINTW 서큐버스와 몽마가 꿈길을 열고 오크와 고블린이 성벽을 쌓았다. 세 종족의 마지막 동맹이 심층까지 닿은 날, 여신들의 용사가 당신을 봉인하고 초대 광왕이 되었다.
+PRINTL 공백기 · 주인 없는 문
+PRINTL 동맹은 전리품을 나누던 탁자에서 깨졌다. 인간 영주들은 유물을 팔아 전쟁을 벌였고 숲은 국경을 닫았다. 지하 영주들은 길목마다 쇠사슬을 걸었다.
+PRINTW 음마가 벽화 끝의 작은 금을 짚는다. 「모험가들이 마석을 뜯어 간 자리예요. 이쪽에 어머니 이름이 있었는데.」
+PRINTL 재림기 · 성주가 돌아온 날
+PRINTL 수백 년 뒤, 당신의 침실에는 지상 귀족의 채굴 허가증이 붙어 있었다. 발급인은 옛 용사의 피를 이은 광왕. 허가 만료일은 바로 어제였다.
+PRINTW 「갱신하러 오면 어떻게 할까요?」 음마가 물었다. 당신은 남은 열쇠를 세어 보고 대답했다. 「우선 어느 문으로 들어왔는지부터 물어라.」
+RETURN 0
+
+@ABYSS_RUIN
+#DIM PLACE
+IF FLAG:835 == 0
+	; 남은 곳 중 하나를 균등 추첨하고 보류해도 유지한다.
+	LOCAL = 0
+	FOR PLACE, 0, 4
+		IF GETBIT(FLAG:833,PLACE) == 0
+			LOCAL += 1
+			SIF RAND:LOCAL == 0
+				FLAG:835 = PLACE + 1
+		ENDIF
+	NEXT
+ENDIF
+PLACE = FLAG:835 - 1
+SELECTCASE PLACE
+	CASE 0
+		PRINTL 별을 가린 연회장
+		PRINTL 향로를 압수하러 왔다는 숲의 사절은 문턱을 넘기도 전에 숨을 멈췄다. 지하 엘프의 여백작이 나른하게 웃었다.
+		PRINTL 「언니, 숨 쉬어도 돼. 그날 밤에 누구랑 잤는지까지 남한테 보이는 향은 아니니까.」
+		PRINTL 「……그럼 왜 저 마왕이 웃고 있는 거지?」
+		PRINTL 당신은 입가를 가렸다. 수백 년 전, 제국의 가면무도회에서 저 귀걸이를 주워 준 적이 있었다. 침대 밑에서.
+		IF FLAG:831 == 1 || FLAG:831 == 4
+			PRINTL 수문지기의 도면을 펴자 향로 밑으로 숲의 식수관이 지나간다. 여백작이 먼저 배수구를 막았다.
+		ENDIF
+		PRINTL [1] 향을 맡을 이가 기억을 고르는 조건으로 여백작과 계약
+		PRINTL [2] 향로를 봉하고 사절에게서 옛 출입로를 받는다
+	CASE 1
+		PRINTL 녹슨 종의 공방
+		PRINTL 「한밤중에 규칙적으로 울리다가, 새벽녘엔 미친 듯이 울려 댑니다.」 드워프 석공이 종에 귀를 댔다.
+		PRINTL 「……이 위가 무슨 방이지?」 「마왕님 침실인데요.」
+		PRINTL 고블린 반장이 황급히 도면을 뒤집었다. 「옛날에요! 요즘은 천장이 내려앉아서 저희가 망치질하는 소립니다!」
+		IF FLAG:831 == 2 || FLAG:831 == 5
+			PRINTL 종 안쪽의 용 발톱 무늬가 드래곤이 채무 증서에 찍은 인장과 같다.
+		ENDIF
+		IF ITEM:101 > 0
+			PRINTL 성에서 온 고블린들이 벌써 작업대에 자기 연장을 풀어 놓았다.
+		ENDIF
+		PRINTL [1] 두 장인에게 공동 지분을 주고 종을 녹인다
+		PRINTL [2] 성 직영으로 종을 보존하고 갱도를 보강한다
+	CASE 2
+		PRINTL 지도에 없는 계단
+		IF FLAG:794 > 0
+			PRINTL 마오가 그린 붉은 문 옆에 릴리의 작은 네모가 있다. 의자 두 개를 놓기로 한 그 방 밑으로 지하 영주의 밀수로가 뻗었다.
+		ELSEIF GETCHARA(17) >= 0
+			PRINTL 마오의 소지품 목록에 있던 잃어버린 분필 한 자루. 그 붉은 가루가 밀수꾼의 발자국마다 묻었다.
+		ELSE
+			PRINTL 부서진 계단 아래 코볼트 한 마리가 붉은 분필로 통행료를 적고 있었다.
+		ENDIF
+		PRINTL 밀수로 끝에는 향수 냄새가 밴 고해실이 있었다. 의자 밑에서 주운 장부에는 지상의 영주들이 밤마다 바친 통행료가 적혀 있다.
+		PRINTL 「고해 한 번에 금화가 스무 닢이냐?」 「들어 주는 건 공짜예요, 마왕님. 비밀을 지키는 게 비싸죠.」
+		PRINTL 장부 맨 뒤엔 광왕군 요새로 통하는 샛길이 그려져 있다.
+		PRINTL [1] 밀수로의 통행권을 대가로 길잡이 계약을 맺는다
+		PRINTL [2] 쇠사슬을 끊고 성의 순찰로로 편입한다
+	CASE 3
+		PRINTL 내일의 서명
+		IF FLAG:797 >= 3
+			PRINTL 음마가 당직일지의 ‘답신 시각’을 가리킨다. 방금 벽을 두드린 소리보다 답신이 하루 빨랐다.
+		ELSE
+			PRINTL 초소의 음마가 오래된 숙박부를 들고 왔다. 내일 자 첫 줄에 벌써 서명이 있다.
+		ENDIF
+		IF FLAG:800 > 0
+			PRINTL 쿠델리아. 돌아올 때마다 달라지는 검술과 달리, 서명의 마지막 획은 늘 같은 자리에서 떨렸다.
+		ELSE
+			PRINTL 이름은 물에 번져 있다. 서명 옆에는 광왕의 인장과 ‘이번에는 왼쪽 문’이라는 메모가 남았다.
+		ENDIF
+		IF FLAG:831 == 3 || FLAG:831 == 6
+			PRINTL 천계의 실종자 명부에도 같은 필체가 있다. 사망일과 귀환일의 순서가 뒤집혀 있다.
+		ENDIF
+		PRINTL [1] 몽마와 계약해 되풀이되는 밤의 증언을 보관한다
+		PRINTL [2] 원본을 회수해 성의 봉인고에 둔다
+ENDSELECT
+$RUIN_CHOICE
+PRINTL [0] 결정을 미룬다
+INPUT
+SIF RESULT == 0
+	RETURN 0
+SIF RESULT != 1 && RESULT != 2
+	GOTO RUIN_CHOICE
+IF RESULT == 1
+	SETBIT FLAG:836, PLACE
+	PRINTL 계약서에 서로의 이름이 떠올랐다. 계약 두 건부터 향락의 회랑을 열 수 있다.
+ELSE
+	PRINTL 성의 인장을 찍었다. 직영지 두 곳부터 지하 성채를 세울 수 있다.
+ENDIF
+SETBIT FLAG:833, PLACE
+FLAG:835 = 0
+FLAG:834 = DAY + 1
+IF FLAG:833 == 15
+	PRINTW 네 곳에서 가져온 인영을 겹치자 종이 위로 열쇠가 솟았다. 옛 대문이 안쪽에서 한 번 울렸다.
+ELSE
+	PRINTW 음마가 문에서 인영을 떠 왔다. 종이 한쪽에 열쇠의 윤곽이 어렴풋이 떠오른다.
+ENDIF
+RETURN 0
+
+@ABYSS_LEDGER
+#DIM PLACE
+FOR PLACE, 0, 4
+	SELECTCASE PLACE
+		CASE 0
+			PRINT 별을 가린 연회장
+		CASE 1
+			PRINT 녹슨 종의 공방
+		CASE 2
+			PRINT 지도에 없는 계단
+		CASE 3
+			PRINT 내일의 서명
+	ENDSELECT
+	IF GETBIT(FLAG:836,PLACE)
+		PRINTL  · 계약
+	ELSEIF GETBIT(FLAG:833,PLACE)
+		PRINTL  · 직영
+	ELSE
+		PRINTL  · 미결
+	ENDIF
+NEXT
+PRINTW 계약 두 건이면 향락의 회랑, 직영 두 곳이면 지하 성채. 네 곳의 인영으로 시설 하나를 재건한다.
+RETURN 0
+
+@ABYSS_GATE
+IF FLAG:837 == 0
+	LOCAL = 0
+	FOR LOCAL:1, 0, 4
+		LOCAL += GETBIT(FLAG:836,LOCAL:1)
+	NEXT
+	PRINTL 문 안쪽에 주춧돌 하나가 남았다. 당직 음마가 네 번째 열쇠를 당신 손에 올렸다.
+	PRINTL 「처음엔 돌아오신 날을 새기려 했어요. 여긴 내일부터 무슨 일을 하는 곳이라고 적을까요?」
+	$GATE_CHOICE
+	SIF LOCAL >= 2
+		PRINTL [1] 향락의 회랑 · 사흘마다 입장료 600G
+	SIF LOCAL <= 2
+		PRINTL [2] 지하 성채 · 사흘마다 고블린 6체 합류
+	PRINTL [0] 나중에
+	INPUT
+	SIF RESULT == 0
+		RETURN 0
+	IF RESULT == 1 && LOCAL >= 2
+		FLAG:837 = 1
+	ELSEIF RESULT == 2 && LOCAL <= 2
+		FLAG:837 = 2
+	ELSE
+		GOTO GATE_CHOICE
+	ENDIF
+	FLAG:838 = DAY + 1
+	PRINTL 이제 아침 결산 때 영지 사건과 다음 장이 찾아온다. 기록은 거점 [514]에서 확인할 수 있다.
+ENDIF
+IF FLAG:837 == 1
+	PRINTL 향락의 회랑 · 엘프의 향이 피어오르면 몽마들이 손님의 귓전에 그날 밤의 꿈을 속삭인다.
+	PRINTL 「오늘 밤은 어디까지 해 드릴까요, 각하?」 「제발…… 아무도 날 각하라고 부르지 않는 데까지.」
+	PRINTL 그날부터 회랑의 단골 명부에는 가명만 적힌다. 당신의 이름도 세 개쯤 있다.
+	PRINTFORML {FLAG:838 + 3}일째 입장료 600G 정산 예정
+ELSE
+	PRINTL 지하 성채 · 종이 울리자 망치 여섯 자루가 동시에 멎었다. 고블린 반장이 귀를 기울였다. 「좋아. 이번엔 천장이 버티는군.」
+	PRINTFORML {FLAG:838 + 3}일째 고블린 6체 합류 예정
+ENDIF
+WAIT
+RETURN 0
+
+@ABYSS_ESTATE
+SIF DAY + 1 < FLAG:838 + 3
+	RETURN 0
+IF FLAG:837 == 1
+	MONEY += 600
+	PRINTL 향락의 회랑 · 입장료 600G 수령
+ELSEIF FLAG:837 == 2
+	ITEM:101 += 6
+	PRINTL 지하 성채 · 고블린 6체 합류
+ENDIF
+CALL ABYSS_DIVIDEND
+FLAG:838 = DAY + 1
+RETURN 0

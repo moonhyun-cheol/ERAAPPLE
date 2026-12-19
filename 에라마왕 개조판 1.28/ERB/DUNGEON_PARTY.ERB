@@ -1,4 +1,4 @@
-﻿
+
 ;パーティー関連処理のERBです
 
 ;------------------------------------
@@ -308,45 +308,3 @@ FOR CHARID, 1, CHARANUM
 NEXT
 
 RETURN 0
-
-
-;------------------------------------
-@PARTY_FIND, NUM, RESTCHARA
-#FUNCTION
-#DIM NUM
-#DIM REF RESTCHARA
-#DIM LEADER
-;------------------------------------
-
-LEADER = CFLAG:NUM:533
-
-IF CFLAG:LEADER:531 == NUM
-    RESTCHARA:0 = LEADER
-    RESTCHARA:1 = CFLAG:LEADER:532
-ELSEIF CFLAG:LEADER:532 == NUM
-    RESTCHARA:0 = LEADER
-    RESTCHARA:1 = CFLAG:LEADER:531
-ELSE
-    RESTCHARA:0 = CFLAG:LEADER:531
-    RESTCHARA:1 = CFLAG:LEADER:532
-ENDIF
-
-RETURNF 1 + (RESTCHARA:0 > 0 ? 1 # 0) + (RESTCHARA:1 > 0 ? 1 # 0)
-
-;531과 532에 음수가 들어가지 않는다는 확실한 보장이 있을 경우
-;RETURNF 3 - MATCH(RESTCHARA, 0)
-;으로 대체 가능함
-
-;----------------------------------------------------------------------------------------------------
-;위 식을 ERB 아무 구석에다 복사해서 붙여넣고 나중에 파티멤버 찾을 때마다 불러 쓰면 됨. 써보진 않아서 잔버그가 있을 수는 있으니 한 번 써보고 알려줘.
-;----------------------------------------------------------------------------------------------------
-
-;사용 용례
-
-;#DIM RESTCHARA, 2
-;#DIM PARTYNUM
-
-;~~중략~~
-
-;PARTYNUM = PARTY_FIND(A, RESTCHARA)
-;이후 PARTYNUM에는 A 캐릭터가 가입한 파티의 인원수가, RESTCHARA에는 있을 경우 파티원 중 A가 아닌 나머지 파티 멤버들의 번호가 들어가게 됨

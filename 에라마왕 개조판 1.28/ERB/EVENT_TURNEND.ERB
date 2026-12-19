@@ -73,6 +73,8 @@ IF TIME == 1
 	CALL EVENT_NEXTDAY
 	
 	DAY:0 += 1
+	SIF FLAG:837 > 0
+		CALL ABYSS_ESTATE
 	
 	DAY:2 = DAY:2 + 1
 	;毎月29日以上になってたら月替わり処理

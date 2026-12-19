@@ -159,12 +159,28 @@ CALL DUNGEON, Y
 FLAG:401 = 0
 CALL DUNGEON, Y
 PRINTFORML RETREAT:{CFLAG:Y:501},{CFLAG:Y:502},{CFLAG:Y:507}
+FLAG:502 = 0
+FLAG:82 = 0
+RESULT = 512
+CALL USERSHOP
+FLAG:82 = 1
+${[1, 2, 3].map(choice => `
+FLAG:831 = 0
+RESULT = 512
+CALL USERSHOP
+CALL POSTWAR_COUNCIL
+PRINTFORML SENT${choice}:{FLAG:831}
+DAY += 1
+CALL POSTWAR_COUNCIL
+CALL POSTWAR_COUNCIL
+PRINTFORML REPLIED${choice}:{FLAG:831}
+`).join('\n')}
 PRINTFORML FINISHED:{FLAG:97}
 INPUT`));
 for (const engine of ['engine-legacy','engine']) test(engine+' first entry and fortress letters',async()=>{
  const {compile}=await import('../tools/web-engine-probe/dist/'+engine+'.mjs');
  const vm=compile(files), game=vm.start({getTime:()=>1700000000000,getFont:()=>false,getSavedata:()=>undefined,setSavedata:()=>{}});
- const choices=['0','5','4','5','4','1','0','1','2'];
+ const choices=['0','5','4','5','4','1','0','1','2','1','2','3'];
  let text='', input=null;
  for(let i=0;i<900;i++){
   const {value:e,done}=await game.next(input);
@@ -190,4 +206,9 @@ for (const engine of ['engine-legacy','engine']) test(engine+' first entry and f
  assert.deepEqual(text.match(/ROOMCHECK:\d+|ROUTE:ENDING|ROUTE:CONTINUE:\d/g),['ROOMCHECK:555','ROUTE:CONTINUE:1','ROOMCHECK:777','ROUTE:ENDING']);
  assert.ok(text.includes('RETREAT:6,95,1'),text.slice(-300));
  for(const marker of ['FULL:-1,0','CANCEL:0','TODAY:1,50','PENDING:4','GUIDE:6','ENDROOM:7','LEGACY:3','내일 첫 손님','적에게도 보이는 길','누가 베껴 갔어','장갑을 뒤집었다','초소가 무너진 날','첫 싸움에서 쓰러진','[508] 마오와 릴리 · 지도에 없는 방','[508] 마오와 릴리 · 첫 손님','면접 보러 왔네','넌 내가 찾았잖아'])assert.equal(text.split(marker).length-1,1,marker+text.slice(-250));
+ for (const marker of ['SENT1:1','SENT2:2','SENT3:3','REPLIED1:4','REPLIED2:5','REPLIED3:6',
+   '양측 입회인이 함께 수문','광왕군의 요새였다','상속 판정 보류']) {
+   assert.equal(text.split(marker).length - 1, 1, marker + ': ' + text.slice(-250));
+ }
+ assert.equal(text.split('전후 회의 · 세 통의 서신').length - 1, 3);
 });
