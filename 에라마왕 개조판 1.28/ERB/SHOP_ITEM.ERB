@@ -73,14 +73,74 @@ $INPUT_LOOP
 PRINT_SHOPITEM
 
 PRINTL 《구입하는 아이템의 번호를 입력해 주세요》
+PRINTL [996] 조교 장비 일괄 구매 · 미보유 장비만
 
 DRAWLINE
 PRINT [998] - 함정　
 PRINTL [999] - 돌아온다
 ;
 ;=================================================
-;아이템 구입 시에 호출되는 함수
+;조교 장비와 러브스코프 일괄 구매
 ;=================================================
+@BUY_TRAINING_SET
+#DIM PICKED, 38
+#DIM KIND
+#DIM CHEAPEST
+#DIM COST
+#DIM QUANTITY
+#DIM AVAILABLE
+COST = 0
+QUANTITY = 0
+AVAILABLE = 0
+FOR KIND, 0, 38
+	PICKED:KIND = -1
+	IF (KIND < 24 || KIND == 37) && ITEMSALES:KIND && ITEM:KIND == 0
+		PICKED:KIND = 0
+		AVAILABLE += 1
+	ENDIF
+NEXT
+IF AVAILABLE == 0
+	PRINTW 판매 중인 조교 장비를 모두 갖고 있습니다.
+	RETURN 0
+ENDIF
+PRINTL 조교 장비 · 저렴한 순으로 한 개씩 담습니다.
+WHILE QUANTITY < AVAILABLE
+	CHEAPEST = -1
+	FOR KIND, 0, 38
+		SIF PICKED:KIND != 0
+			CONTINUE
+		IF CHEAPEST < 0
+			CHEAPEST = KIND
+		ELSEIF ITEMPRICE:KIND < ITEMPRICE:CHEAPEST
+			CHEAPEST = KIND
+		ENDIF
+	NEXT
+	SIF COST + ITEMPRICE:CHEAPEST > MONEY
+		BREAK
+	PICKED:CHEAPEST = 1
+	COST += ITEMPRICE:CHEAPEST
+	QUANTITY += 1
+	PRINTFORML %ITEMNAME:CHEAPEST% · {ITEMPRICE:CHEAPEST}포인트
+WEND
+IF QUANTITY == 0
+	PRINTFORMW 가장 저렴한 장비를 사려면 {ITEMPRICE:CHEAPEST - MONEY}포인트가 더 필요합니다.
+	RETURN 0
+ENDIF
+SIF QUANTITY < AVAILABLE
+	PRINTFORML 잔액이 부족해 {AVAILABLE - QUANTITY}종은 제외했습니다.
+PRINTFORML {QUANTITY}종 · 총 {COST}포인트 · 구매 후 잔액 {MONEY - COST}포인트
+PRINTL [1] 일괄 구매   [0] 취소
+INPUT
+SIF RESULT != 1
+	RETURN 0
+MONEY -= COST
+FOR KIND, 0, 38
+	SIF PICKED:KIND == 1
+		ITEM:KIND = 1
+NEXT
+PRINTFORMW 조교 장비 {QUANTITY}종을 구입했습니다.
+RETURN 1
+
 @EVENTBUY
 ;구매 확인
 ;복수로 가질 수 있는 아이템
